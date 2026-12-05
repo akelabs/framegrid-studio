@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrameGrid Studio · 2D Node Canvas</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="shell cv-shell" id="cv-shell">
+  <!-- Left primary navigation (collapses to bottom bar on narrow screens) -->
+  <nav class="side-nav" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub">GPU · Canvas · Render</span></div>
+    </div>
+    <div class="nav-list">
+      <a class="nav-item" href="/" data-page="overview"><span class="nav-long">Overview</span><span class="nav-short">Home</span></a>
+      <a class="nav-item active" href="/canvas" data-page="canvas" aria-current="page"><span class="nav-long">2D Canvas</span><span class="nav-short">Canvas</span></a>
+      <a class="nav-item" href="/tasks" data-page="tasks"><span class="nav-long">Task Queue</span><span class="nav-short">Tasks</span></a>
+      <a class="nav-item" href="/review" data-page="review"><span class="nav-long">Review & QC</span><span class="nav-short">Review</span></a>
+      <a class="nav-item" href="/assets" data-page="assets"><span class="nav-long">Assets & Drive</span><span class="nav-short">Assets</span></a>
+      <a class="nav-item" href="/ledger" data-page="ledger"><span class="nav-long">Compute & Ledger</span><span class="nav-short">Ledger</span></a>
+    </div>
+    <div class="flat col nav-env" id="env-nav"><span class="lab">Runtime</span><span>Loading...</span></div>
+  </nav>
+
+  <!-- Narrow viewport header -->
+  <header class="mobile-head">
+    <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub" id="m-host">Runtime loading...</span></div>
+    <div class="m-head-right">
+      <a class="btn btn-sm bg-white" href="/m" data-page="phone_home">Mobile View</a>
+      <span id="m-mode"></span>
+    </div>
+  </header>
+
+  <main class="main cv-main">
+    <!-- Persistent top machine safety bar and bidirectional task-view controls -->
+    <header class="cv-topbar" aria-label="Canvas and runtime control bar">
+      <div class="cv-topbar-group">
+        <button type="button" class="btn btn-sm bg-white only-wide" id="cv-btn-immersive" title="Toggle left navigation">◧ Full Canvas</button>
+        <select class="cv-select" id="cv-canvas-select" aria-label="Switch canvas"></select>
+        <button type="button" class="btn btn-sm bg-yellow" id="cv-btn-new-canvas">+ New Canvas</button>
+        <input type="text" class="cv-title-input" id="cv-title-input" placeholder="Canvas title" aria-label="Canvas title">
+        <span class="tag bg-green-soft" id="cv-save-pill">Synced</span>
+        <span id="mode-pill" class="only-wide"></span>
+      </div>
+
+      <!-- Persistent runtime session, CCU balance, and prominent stop control -->
+      <div class="cv-safety-strip" aria-live="polite">
+        <span class="pill bg-white" id="cv-sess-pill">Checking runtime...</span>
+        <span class="pill bg-yellow" id="cv-bal-pill">Balance — CCU</span>
+        <button type="button" class="btn btn-sm bg-red" id="cv-btn-stop-machine" hidden>Stop Now</button>
+        <button type="button" class="btn btn-sm bg-green" id="cv-btn-power-on">Boot &amp; Warmup</button>
+      </div>
+
+      <!-- Storyboard sync and topology batch execution -->
+      <div class="cv-topbar-group">
+        <button type="button" class="btn btn-sm bg-white" id="cv-btn-open-drawer">Studio Drawer</button>
+        <button type="button" class="btn btn-sm bg-blue-soft" id="cv-btn-pull-task" title="Sync latest shots from linked task into canvas">Pull from Task</button>
+        <button type="button" class="btn btn-sm bg-yellow" id="cv-btn-back-task">⇄ Back to Shot List</button>
+        <button type="button" class="btn btn-sm bg-pink" id="cv-btn-batch-run">▶ Batch Run Pending</button>
+      </div>
+    </header>
+
+    <!-- Boot / stop progress banners (shown when active) -->
+    <div id="cv-power-banners" class="col g8" style="padding:0 12px;">
+      <section class="card power-progress-card" id="power-on-card" aria-live="polite" hidden></section>
+      <section class="card stop-card" id="stop-steps-card" aria-live="polite" hidden></section>
+    </div>
+
+    <!-- 2D infinite zoomable node viewport -->
+    <div class="cv-stage-wrap" id="cv-stage" tabindex="0" aria-label="2D node canvas (scroll to zoom, drag background or hold Space to pan)">
+      <div class="banner bg-yellow cv-toast" id="cv-toast" role="status" hidden></div>
+
+      <!-- Synchronized SVG Bezier edges layer -->
+      <svg class="cv-edges-svg" id="cv-edges-svg" aria-hidden="true">
+        <g id="cv-edges-group"></g>
+        <path id="cv-draft-edge" class="cv-edge-draft" d="" hidden></path>
+      </svg>
+
+      <!-- Synchronized DOM world nodes layer -->
+      <div class="cv-world" id="cv-world">
+        <div class="cv-edge-badges" id="cv-edge-badges"></div>
+        <div id="cv-nodes-layer"></div>
+      </div>
+
+      <!-- Downstream node spawn menu triggered from output port -->
+      <div class="cv-spawn-menu" id="cv-spawn-menu" hidden>
+        <div class="wrap between g6">
+          <span class="lab-sm">Spawn Downstream Node</span>
+          <button type="button" class="cv-btn-xs" id="cv-spawn-close">×</button>
+        </div>
+        <button type="button" class="cv-spawn-btn" data-cv-spawn="h3_image">
+          <span>+ Image Gen (Face-Lock / Edit)</span>
+          <span class="tag bg-pink">Image</span>
+        </button>
+        <button type="button" class="cv-spawn-btn" data-cv-spawn="h3_video">
+          <span>+ Video Gen Shot</span>
+          <span class="tag bg-blue">Shot</span>
+        </button>
+        <button type="button" class="cv-spawn-btn" data-cv-spawn="delivery" id="cv-spawn-delivery-btn">
+          <span>+ Route to Delivery Stitch</span>
+          <span class="tag bg-green">Delivery</span>
+        </button>
+      </div>
+
+      <!-- Bottom-left floating node creation & viewport dock -->
+      <div class="cv-float-dock" aria-label="Canvas quick toolbar">
+        <button type="button" class="cv-btn-xs bg-yellow" data-cv-add-node="subject">+ @Subject / Asset</button>
+        <button type="button" class="cv-btn-xs bg-pink" data-cv-add-node="h3_image">+ Image Gen</button>
+        <button type="button" class="cv-btn-xs bg-blue-soft" data-cv-add-node="h3_video">+ Video Shot</button>
+        <button type="button" class="cv-btn-xs bg-green" data-cv-add-node="delivery">+ Delivery</button>
+        <span class="small sub">|</span>
+        <button type="button" class="cv-btn-xs" id="cv-zoom-out" title="Zoom out">−</button>
+        <button type="button" class="cv-btn-xs num" id="cv-zoom-reset" title="Reset to 100%">100%</button>
+        <button type="button" class="cv-btn-xs" id="cv-zoom-in" title="Zoom in">+</button>
+        <button type="button" class="cv-btn-xs bg-white" id="cv-btn-fit">⊡ Fit View</button>
+        <button type="button" class="cv-btn-xs bg-yellow-soft" id="cv-btn-autolayout">⊞ Auto Layout</button>
+      </div>
+
+      <!-- Bottom-right minimap -->
+      <div class="cv-minimap" id="cv-minimap" title="Click to jump viewport">
+        <div class="cv-minimap-canvas" id="cv-minimap-canvas">
+          <div id="cv-minimap-nodes"></div>
+          <div class="cv-minimap-vp" id="cv-minimap-vp"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Canvas batch / single-node Budget Approval Gate dialog -->
+<dialog id="cv-batch-dialog" class="po-dialog po-confirm" aria-labelledby="cv-bd-title">
+  <form class="po-body" id="cv-batch-form">
+    <div class="wrap between g10">
+      <h2 class="h2 xl" id="cv-bd-title">Budget Approval Gate · Run Canvas Nodes</h2>
+      <span class="pill bg-yellow">Manual Budget Confirm</span>
+    </div>
+    <div class="flat bg-yellow-soft col g6" id="cv-bd-summary"></div>
+    <div class="field">
+      <label class="lab-sm" for="cv-ccu-cap">Max CCU budget cap for this run (required, empty by default)</label>
+      <div class="cap-input-row">
+        <input id="cv-ccu-cap" class="input num-input" type="number" min="0.1" step="0.1" value="" placeholder="Enter CCU cap manually" required>
+        <button type="button" class="btn btn-sm bg-white" data-cv-cap="1.5">Suggested 1.5 CCU</button>
+        <button type="button" class="btn btn-sm bg-white" data-cv-cap="5.0">5.0 CCU</button>
+      </div>
+    </div>
+    <div class="cap-warn-box" id="cv-over30-box" hidden>
+      <span class="strong">Warning: CCU cap exceeds 30. Double-check the target node count before continuing.</span>
+      <label class="check-row" for="cv-over30-chk">
+        <input id="cv-over30-chk" type="checkbox">
+        <span>I confirm this canvas batch CCU cap exceeds 30</span>
+      </label>
+    </div>
+    <div class="banner bg-red-soft mono" id="cv-bd-err" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn po-cancel" id="cv-bd-cancel">Cancel</button>
+      <button type="submit" class="btn bg-green po-submit" id="cv-bd-submit">Approve Cap &amp; Run</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Bind subject or asset to canvas node dialog -->
+<dialog id="cv-node-asset-dialog" class="po-dialog browse-dialog-wide" aria-labelledby="cv-na-title">
+  <div class="po-body">
+    <div class="wrap between g8">
+      <h2 class="h2" id="cv-na-title">Bind Global Subject or Asset to Node</h2>
+      <div class="wrap g6">
+        <button type="button" class="btn btn-sm bg-pink" id="cv-na-seed-demo">Seed @Nova Subject</button>
+        <label class="btn btn-sm bg-yellow" for="cv-na-upload-inp">Upload Local Image</label>
+        <input id="cv-na-upload-inp" type="file" accept="image/*" hidden>
+        <button type="button" class="btn btn-sm" id="cv-na-close">Close</button>
+      </div>
+    </div>
+    <div class="sd-subject-shelf" id="cv-na-subjects"></div>
+    <div class="picker-grid" id="cv-na-assets"></div>
+  </div>
+</dialog>
+
+<!-- Runtime boot & warmup dialog (reuses power.js; auto-run stays unchecked by default) -->
+<dialog id="power-dialog" class="po-dialog" aria-labelledby="po-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h1" id="po-title">Boot Runtime</h2>
+      <span class="pill bg-yellow">Single Confirm</span>
+    </div>
+    <div class="po-acc-grid">
+      <button type="button" class="po-acc-btn active" id="po-acc-g4" data-acc="G4" aria-pressed="true">
+        <span class="po-acc-name">G4</span>
+        <span class="small strong">RTX PRO 6000 · 96GB</span>
+        <span class="small" id="po-g4-rate">~10.05 <span class="est">est</span> CCU/hr</span>
+      </button>
+      <button type="button" class="po-acc-btn" id="po-acc-cpu" data-acc="CPU" aria-pressed="false">
+        <span class="po-acc-name">CPU</span>
+        <span class="small strong">Verify · 0 CCU</span>
+        <span class="small" id="po-cpu-rate">Typically 0 CCU</span>
+      </button>
+    </div>
+    <div class="po-fields">
+      <div class="col g4">
+        <label class="lab" for="po-name">Session Name</label>
+        <input id="po-name" class="po-input text-mode" type="text" value="" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="col g4">
+        <label class="lab" for="po-min">Max Runtime (minutes)</label>
+        <input id="po-min" class="po-input" type="number" min="1" max="720" step="1" value="90">
+      </div>
+    </div>
+    <div class="col g8">
+      <div class="po-presets">
+        <button type="button" class="btn po-preset-btn" data-po-preset="30">30</button>
+        <button type="button" class="btn po-preset-btn" data-po-preset="60">60</button>
+        <button type="button" class="btn po-preset-btn active" data-po-preset="90">90</button>
+        <button type="button" class="btn po-preset-btn" data-po-preset="120">120</button>
+      </div>
+      <span class="small sub" id="po-est-hint">Auto-stops when timer expires</span>
+    </div>
+    <div class="flat po-checks">
+      <label class="po-check" for="po-dog">
+        <input id="po-dog" type="checkbox">
+        <span class="small" id="po-dog-desc"><span class="strong">Remote Watchdog</span></span>
+      </label>
+      <label class="po-check" for="po-run">
+        <input id="po-run" type="checkbox">
+        <span class="small" id="po-run-desc"><span class="strong">Run approved tasks after boot</span> (unchecked by default)</span>
+      </label>
+      <div id="po-run-detail" class="flat small" hidden></div>
+      <label class="po-check" for="po-warm">
+        <input id="po-warm" type="checkbox">
+        <span class="small" id="po-warm-desc"><span class="strong">Download models &amp; start ComfyUI on boot</span></span>
+      </label>
+      <div id="po-buffer-hint" class="flat small bg-yellow-soft" hidden></div>
+    </div>
+    <div class="col g4" id="po-preflight-box">
+      <div class="kv"><span>Pre-boot balance (fresh)</span><span id="po-pre-bal">Checking...</span></div>
+      <div class="kv"><span>Active account sessions</span><span id="po-pre-sess">Verifying...</span></div>
+      <div class="flat bg-red-soft small col g4" id="po-pre-err" hidden></div>
+    </div>
+    <div class="col g8" id="po-live-status" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn-big bg-green po-submit" id="po-submit">Confirm Boot</button>
+      <button type="button" class="btn-big po-cancel" id="po-cancel">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="orphan-dialog" class="po-dialog po-confirm" aria-labelledby="orp-title">
+  <div class="po-body">
+    <div class="wrap between g8">
+      <h2 class="h2 xl" id="orp-title">Terminate Single Orphan Instance</h2>
+      <span class="pill bg-red">Targeted Reclaim</span>
+    </div>
+    <div class="flat bg-red-soft col g4" id="orp-target-info"></div>
+    <div class="flat bg-red-soft mono" id="orp-error" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn po-cancel" id="orp-cancel-btn" autofocus>Keep Running</button>
+      <button type="button" class="btn bg-red po-submit" id="orp-confirm-btn">Confirm Terminate Only This One</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/power.js"></script>
+<script src="/static/js/studio_drawer.js"></script>
+<script src="/static/js/canvas.js"></script>
+<script>FGCanvas.initCanvasPage();</script>
+</body>
+</html>

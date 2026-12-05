@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FrameGrid Studio · Mobile Shot Review</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body class="phone-body">
+<div class="phone-wide-bar">
+  <span>Compact mobile view</span>
+  <a class="btn btn-sm bg-yellow" id="pr-wide-pc-link" href="/review" data-page="review">Desktop View</a>
+</div>
+
+<div class="phone-shell">
+  <header class="phone-head">
+    <div class="phone-head-title-wrap">
+      <h1 class="phone-head-title" id="pr-head-title">Shot Review</h1>
+      <span class="phone-head-sub" id="pr-head-sub">Loading clips...</span>
+    </div>
+    <div class="phone-head-right">
+      <span id="pr-mode-pill"></span>
+      <a class="btn btn-sm bg-white" id="pr-pc-link" href="/review" data-page="review">Desktop</a>
+    </div>
+  </header>
+
+  <main class="phone-main">
+    <div class="banner bg-red-soft" id="pr-error" role="alert" hidden>
+      <span class="mono grow" id="pr-error-text"></span>
+      <button type="button" class="btn btn-sm bg-white" id="pr-error-close">Dismiss</button>
+    </div>
+
+    <div class="banner bg-green-soft" id="pr-info" role="status" hidden>
+      <span class="grow strong" id="pr-info-text"></span>
+    </div>
+
+    <div class="pm-mode-tabs" role="tablist" aria-label="Review mode">
+      <button type="button" class="pm-mode-btn active" data-pr-mode="video">Videos</button>
+      <button type="button" class="pm-mode-btn" data-pr-mode="studio">Images ★</button>
+      <button type="button" class="pm-mode-btn" data-pr-mode="canvas">Canvas</button>
+    </div>
+
+    <div id="pr-video-mode-wrap" class="col g14">
+
+    <section class="card col g8" id="pr-task-bar" hidden>
+      <label class="lab-sm" for="pr-task-select">Select rendered task</label>
+      <select class="select" id="pr-task-select"></select>
+    </section>
+
+    <section class="card col g10" id="pr-empty" hidden>
+      <span class="strong">No rendered shots yet</span>
+      <span class="small sub">Approve and run a task first, then review and finalize each shot here.</span>
+      <div class="wrap g10">
+        <a class="btn bg-yellow grow" href="/m/approve" data-page="phone_approve">Approve Task</a>
+        <a class="btn bg-white grow" href="/m" data-page="phone_home">Hub</a>
+      </div>
+    </section>
+
+    <div id="pr-shot-stage" class="col g14" hidden>
+      <section class="phone-review-hero">
+        <div class="phone-review-left">
+          <div class="phone-video-box" id="pr-video-box">
+            <div class="video-placeholder"><span>Loading...</span></div>
+          </div>
+          <span class="small sub num" id="pr-media-meta">—</span>
+          <div class="take-tabs" id="pr-take-tabs"></div>
+          <a class="btn btn-sm bg-white" id="pr-dl-link" href="#" download hidden>Download Raw</a>
+        </div>
+
+        <div class="phone-review-right">
+          <span class="h3" id="pr-shot-title">—</span>
+          <div><span class="pill bg-white" id="pr-shot-status">—</span></div>
+          <div class="qc-dialogue-box" id="pr-shot-dialogue">—</div>
+          <div class="qc-badges" id="pr-qc-badges"></div>
+        </div>
+      </section>
+
+      <section class="human-check-box" aria-label="Human verification checks">
+        <div class="wrap between g8">
+          <span class="strong">Human Verification Required</span>
+          <span class="small sub" id="pr-hc-hint">Check all items</span>
+        </div>
+        <label class="phone-check-row" for="pr-lip">
+          <input id="pr-lip" type="checkbox" data-hc-key="lip_sync">
+          <span>Lip sync</span>
+        </label>
+        <label class="phone-check-row" for="pr-tone">
+          <input id="pr-tone" type="checkbox" data-hc-key="tone_emotion">
+          <span>Tone, emphasis &amp; emotion</span>
+        </label>
+        <label class="phone-check-row" for="pr-move">
+          <input id="pr-move" type="checkbox" data-hc-key="motion_feel">
+          <span>Motion feel</span>
+        </label>
+      </section>
+
+      <div class="banner" id="pr-shot-msg" hidden></div>
+
+      <div class="phone-machine-acts">
+        <button type="button" class="btn-big bg-green" id="pr-btn-finalize">Finalize</button>
+        <button type="button" class="btn bg-ink" id="pr-btn-reroll">Reroll</button>
+      </div>
+
+      <div class="phone-shot-nav">
+        <button type="button" class="btn bg-white" id="pr-btn-prev">Prev Shot</button>
+        <button type="button" class="btn bg-yellow" id="pr-btn-next">Next Shot</button>
+      </div>
+
+      <span class="small sub" id="pr-reroll-hint">Reroll asks for a reason: edit prompt, swap ref image, or new seed.</span>
+    </div>
+
+    <section class="card delivery-bar" id="pr-delivery-card" hidden>
+      <div class="col g6">
+        <div class="wrap between g8">
+          <h2 class="h2">Assemble &amp; BT.709 Delivery</h2>
+          <span class="pill bg-green" id="pr-bt709-badge" hidden>BT.709 Verified</span>
+        </div>
+        <span class="small" id="pr-deliver-hint">Finalize all target shots to unlock assembly and delivery.</span>
+      </div>
+      <div class="banner bg-red-soft mono" id="pr-deliver-err" hidden></div>
+      <button type="button" class="btn bg-green phone-btn-hero" id="pr-btn-deliver">All Finalized · Assemble &amp; Deliver (BT.709)</button>
+      <div id="pr-delivery-result" hidden></div>
+    </section>
+
+    <section class="card bill-card" id="pr-bill-card" hidden>
+      <div class="wrap between g8">
+        <h2 class="h2">Task Bill</h2>
+        <span class="tag" id="pr-bill-tag">—</span>
+      </div>
+      <div class="col g8" id="pr-bill-body"></div>
+    </section>
+    </div>
+
+    <section class="col g12" id="pr-studio-mode-wrap" hidden aria-label="Image batch review and finalize">
+      <div class="card col g10">
+        <div class="wrap between g8">
+          <h2 class="h2">Image Gen Picks</h2>
+          <button type="button" class="btn btn-sm" id="pr-st-refresh">Refresh</button>
+        </div>
+        <div id="pr-st-ver-bar" class="wrap between g8"></div>
+        <div class="pm-img-stage" id="pr-st-stage">
+          <span class="small sub">No generated images yet</span>
+        </div>
+        <span class="small sub" id="pr-st-meta"></span>
+        <div class="wrap g8">
+          <button type="button" class="btn bg-yellow grow" id="pr-st-star-btn" disabled>★ Set Final</button>
+          <button type="button" class="btn bg-white" id="pr-st-zoom-btn" disabled>Zoom</button>
+        </div>
+        <div class="picker-grid" id="pr-st-grid"></div>
+      </div>
+    </section>
+
+    <section class="col g12" id="pr-canvas-mode-wrap" hidden aria-label="Linked canvas flow overview">
+      <div class="card col g10">
+        <div class="wrap between g8">
+          <h2 class="h2">Linked Canvas Flow</h2>
+          <a class="btn btn-sm bg-yellow" href="/canvas" data-page="canvas">Desktop Canvas</a>
+        </div>
+        <select class="select" id="pr-cv-select" aria-label="Select canvas"></select>
+        <div class="col g8" id="pr-cv-flow-list">
+          <span class="small sub">Loading canvas node flow...</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="phone-nav" aria-label="Mobile navigation">
+    <a href="/m" data-page="phone_home">Hub</a>
+    <a href="/m/approve" data-page="phone_approve">Tasks</a>
+    <a href="/m/review" data-page="phone_review" class="active" aria-current="page">Review</a>
+    <a href="/assets" data-page="assets">Assets</a>
+    <a href="/ledger" data-page="ledger">Ledger</a>
+  </nav>
+</div>
+
+<dialog id="pr-reroll-dialog" class="po-dialog phone-sheet" aria-labelledby="pr-rr-title">
+  <div class="po-body">
+    <div class="wrap between g8">
+      <h2 class="h2 xl" id="pr-rr-title">Reroll This Shot</h2>
+      <span class="pill bg-yellow" id="pr-rr-rem-pill">0 left</span>
+    </div>
+
+    <div class="col g6">
+      <span class="lab-sm">1. Reroll reason (pick 1)</span>
+      <div class="reroll-reasons" id="pr-rr-reasons">
+        <button type="button" class="choice-btn" data-rr-reason="prompt_ambiguity">Edit Prompt</button>
+        <button type="button" class="choice-btn" data-rr-reason="bad_ref_image">Swap Ref</button>
+        <button type="button" class="choice-btn active" data-rr-reason="seed_only">New Seed</button>
+      </div>
+    </div>
+
+    <div id="pr-rr-subpanel" class="col g8" hidden></div>
+
+    <div class="col g6">
+      <span class="lab-sm">2. Billing category</span>
+      <div class="banner bg-yellow-soft small" id="pr-rr-policy-banner" hidden>Speed rerun (speed profile) is reserved for hard defects such as glitches or anatomical distortion; use Standard rerun for all other cases.</div>
+      <div class="reroll-defect-row" id="pr-rr-defects">
+        <button type="button" class="choice-btn active" data-rr-defect="hard_defect">Hard Defect</button>
+        <button type="button" class="choice-btn" data-rr-defect="qc_false_positive">QC False Pos.</button>
+      </div>
+    </div>
+
+    <div class="col g6">
+      <label class="lab-sm" for="pr-rr-cap">3. Single-shot reroll CCU cap (required, empty by default)</label>
+      <div class="phone-cap-row">
+        <input id="pr-rr-cap" type="number" min="0.1" step="0.1" class="input" value="" placeholder="Enter cap">
+        <button type="button" class="btn phone-cap-preset" id="pr-rr-cap-p1">—</button>
+        <button type="button" class="btn phone-cap-preset" id="pr-rr-cap-p2">—</button>
+      </div>
+      <span class="small sub" id="pr-rr-est-ref">Ref: —</span>
+      <div class="cap-warn-box" id="pr-rr-over30-box" hidden>
+        <span class="strong">Warning: Single-shot reroll CCU cap exceeds 30!</span>
+        <label class="phone-check-row" for="pr-rr-over30-chk">
+          <input id="pr-rr-over30-chk" type="checkbox">
+          <span>I confirm allowing &gt;30 CCU for this reroll</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="banner bg-red-soft mono" id="pr-rr-err" hidden></div>
+
+    <div class="po-actions">
+      <button type="button" class="btn-big bg-green po-submit" id="pr-rr-submit" disabled>Enter CCU Cap First</button>
+      <button type="button" class="btn-big po-cancel" id="pr-rr-cancel">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="pr-zoom-dialog" class="zoom-dialog" aria-label="Contact sheet preview">
+  <div class="col g10">
+    <div class="wrap between g8">
+      <span class="h3">Contact Sheet</span>
+      <button type="button" class="btn btn-sm" id="pr-zoom-close" autofocus>Close</button>
+    </div>
+    <img id="pr-zoom-img" alt="Zoomed contact sheet">
+  </div>
+</dialog>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/studio_drawer.js"></script>
+<script src="/static/js/phone.js"></script>
+<script>FGPhone.initReviewPage();</script>
+</body>
+</html>

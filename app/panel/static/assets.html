@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameGrid Studio · Assets & Cloud Storage</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="shell">
+  <nav class="side-nav" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub">GPU · Canvas · Render</span></div>
+    </div>
+    <div class="nav-list">
+      <a class="nav-item" href="/" data-page="overview"><span class="nav-long">Overview</span><span class="nav-short">Home</span></a>
+      <a class="nav-item" href="/canvas" data-page="canvas"><span class="nav-long">2D Canvas</span><span class="nav-short">Canvas</span></a>
+      <a class="nav-item" href="/tasks" data-page="tasks"><span class="nav-long">Task Queue</span><span class="nav-short">Tasks</span></a>
+      <a class="nav-item" href="/review" data-page="review"><span class="nav-long">Review & QC</span><span class="nav-short">Review</span></a>
+      <a class="nav-item active" href="/assets" data-page="assets" aria-current="page"><span class="nav-long">Assets & Drive</span><span class="nav-short">Assets</span></a>
+      <a class="nav-item" href="/ledger" data-page="ledger"><span class="nav-long">Compute & Ledger</span><span class="nav-short">Ledger</span></a>
+    </div>
+    <div class="flat col nav-env" id="env-nav"><span class="lab">Runtime</span><span>Loading...</span></div>
+  </nav>
+
+  <header class="mobile-head">
+    <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub" id="m-host">Runtime loading...</span></div>
+    <div class="m-head-right">
+      <a class="btn btn-sm bg-white" href="/m" data-page="phone_home">Mobile View</a>
+      <span id="m-mode"></span>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div class="wrap g12">
+        <h1 class="h1">Assets & Cloud Storage</h1>
+        <span id="mode-pill" class="only-wide"></span>
+      </div>
+      <div class="assets-toolbar">
+        <select class="select assets-toolbar-select" id="as-task-select" aria-label="Filter by active task">
+          <option value="">All Tasks</option>
+        </select>
+        <button type="button" class="btn bg-blue" id="as-btn-studio">Image Gen / Face-Lock Edit</button>
+        <button type="button" class="btn bg-pink" id="as-btn-upload">Upload Asset</button>
+        <button type="button" class="btn" id="as-btn-import">Import from Drive</button>
+        <button type="button" class="btn bg-yellow" id="as-btn-precheck">Run Precheck <span class="pill bg-white">0 CCU</span></button>
+      </div>
+    </div>
+
+    <!-- Cloud sync folder warning -->
+    <div class="banner bg-red-soft" id="as-sync-warn" role="alert" hidden>
+      <div class="col g4 grow">
+        <span class="strong" id="as-sync-warn-title">Warning: data/ directory is inside a cloud-synced folder. Do not place data/ in OneDrive or similar sync drives!</span>
+        <span class="small" id="as-sync-warn-detail"></span>
+      </div>
+    </div>
+
+    <!-- API errors and action feedback -->
+    <div class="banner bg-red-soft" id="as-error" role="alert" hidden>
+      <span class="mono grow" id="as-error-text"></span>
+      <button type="button" class="btn btn-sm" id="as-error-close">Dismiss</button>
+    </div>
+    <div class="banner bg-green-soft" id="as-info" role="status" hidden>
+      <span class="grow" id="as-info-text"></span>
+      <button type="button" class="btn btn-sm" id="as-info-close">Close</button>
+    </div>
+
+    <!-- Cloud Drive connection status banner -->
+    <section class="card col g10" id="as-drive-banner" aria-labelledby="as-drive-heading">
+      <div class="wrap between g10">
+        <div class="wrap g10">
+          <h2 class="h2" id="as-drive-heading">Google Drive Connection</h2>
+          <span class="pill bg-white" id="as-drive-pill">Checking status...</span>
+        </div>
+        <div class="wrap g8" id="as-drive-actions"></div>
+      </div>
+      <div id="as-drive-body" class="col g8">
+        <span class="sub">Loading cloud drive status and sandbox scope...</span>
+      </div>
+    </section>
+
+    <!-- Cross-project global subject shelf & Studio Image Gen quick access -->
+    <section class="card bg-yellow-soft col g10" id="as-subjects-banner" aria-labelledby="as-subj-heading">
+      <div class="wrap between g10">
+        <div class="wrap g10">
+          <h2 class="h2" id="as-subj-heading">Global Subject Shelf & Image Gen Studio</h2>
+          <span class="pill bg-white" id="as-subj-count-pill">Loading...</span>
+        </div>
+        <div class="wrap g8">
+          <button type="button" class="btn btn-sm bg-pink" id="as-btn-seed-demo">Seed @Nova Subject</button>
+          <button type="button" class="btn btn-sm bg-yellow" id="as-btn-open-drawer">Open Studio Drawer</button>
+          <a class="btn btn-sm bg-white" href="/canvas" data-page="canvas">Open 2D Canvas</a>
+        </div>
+      </div>
+      <div class="sd-subject-shelf" id="as-subject-list">
+        <span class="sub small">Loading global subjects and Studio assets...</span>
+      </div>
+    </section>
+
+    <!-- Three-column asset library: Portraits / Scenes / Voice -->
+    <div class="assets-cols" aria-label="Asset categories">
+      <section class="card assets-col-card" aria-labelledby="col-portrait-h">
+        <div class="wrap between g8">
+          <h2 class="h2" id="col-portrait-h">Portraits</h2>
+          <span class="pill bg-white" id="as-cnt-portrait">0 items</span>
+        </div>
+        <div class="list" id="as-list-portrait">
+          <div class="empty">Loading portraits...</div>
+        </div>
+      </section>
+
+      <section class="card assets-col-card" aria-labelledby="col-scene-h">
+        <div class="wrap between g8">
+          <h2 class="h2" id="col-scene-h">Scenes</h2>
+          <span class="pill bg-white" id="as-cnt-scene">0 items</span>
+        </div>
+        <div class="list" id="as-list-scene">
+          <div class="empty">Loading scenes...</div>
+        </div>
+      </section>
+
+      <section class="card assets-col-card" aria-labelledby="col-voice-h">
+        <div class="wrap between g8">
+          <h2 class="h2" id="col-voice-h">Voice Samples</h2>
+          <span class="pill bg-white" id="as-cnt-voice">0 clips</span>
+        </div>
+        <div class="list" id="as-list-voice">
+          <div class="empty">Loading voice samples...</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Raw original source assets (shown when raw_original exists) -->
+    <section class="card col g10" id="as-raw-section" aria-labelledby="col-raw-h" hidden>
+      <div class="wrap between g8">
+        <h2 class="h2" id="col-raw-h">Raw Source Copies (01-Raw-Sources)</h2>
+        <span class="pill bg-white" id="as-cnt-raw">0 items</span>
+      </div>
+      <div class="raw-assets-grid" id="as-list-raw"></div>
+    </section>
+
+    <!-- First-frame precheck section (0 CCU) -->
+    <section class="card bg-yellow-soft precheck-card" id="as-precheck-section" aria-labelledby="as-precheck-h">
+      <div class="precheck-info">
+        <div class="wrap g10">
+          <h2 class="h2" id="as-precheck-h">First-Frame Precheck</h2>
+          <span class="pill bg-white">0 CCU</span>
+          <span class="pill bg-white" id="as-precheck-warn-pill">Not Run</span>
+          <span class="pill bg-white" id="as-precheck-untouched-pill" hidden>Verifying zero-mutation check</span>
+        </div>
+        <div id="as-precheck-body" class="col g6">
+          <span class="sub">Select a specific task and click "Run Precheck" above to inspect resolution, 9:16 aspect ratio, and exposure contrast at 0 CCU, and build a 270×480 mobile contact sheet.</span>
+        </div>
+        <span class="small sub">Precheck only generates reports and contact sheets without altering your source files (before == after).</span>
+        <div class="wrap g8">
+          <button type="button" class="btn btn-sm bg-white" id="as-btn-precheck-upload" disabled>Upload Precheck to Drive (00-Docs-Index/)</button>
+        </div>
+      </div>
+
+      <div class="precheck-preview" id="as-precheck-preview">
+        <div class="empty grow" id="as-precheck-img-empty">No 270×480 mobile contact sheet yet. Run First-Frame Precheck to generate.</div>
+        <button type="button" class="precheck-img-btn" id="as-precheck-img-btn" hidden title="Click to zoom contact sheet">
+          <img id="as-precheck-img" src="" alt="First-frame precheck 270x480 mobile contact sheet">
+        </button>
+        <span class="small strong">Mobile Contact Sheet 270×480</span>
+      </div>
+    </section>
+
+    <!-- Cloud upload sync queue (shown when active/paused/failed jobs exist; never displays sensitive URIs) -->
+    <section class="card col g10" id="as-jobs-section" aria-labelledby="as-jobs-h" hidden>
+      <div class="wrap between g10">
+        <h2 class="h2" id="as-jobs-h">Cloud Upload Queue</h2>
+        <button type="button" class="btn btn-sm bg-yellow" id="as-btn-resume-all">Resume All Paused / Pending</button>
+      </div>
+      <div class="list" id="as-jobs-list"></div>
+    </section>
+
+    <!-- Delivery library grouped by task -->
+    <section class="card col g12" aria-labelledby="as-deliv-h">
+      <div class="wrap between g12">
+        <h2 class="h2" id="as-deliv-h">Delivery Library</h2>
+        <span class="sub" id="as-deliveries-subtitle">Cloud Folder: Workspace / VideoProjects / &lt;Year&gt; / &lt;YYYY-MM-DD_ProjectName&gt; · Verified per file before backfilling links</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl stack" id="as-deliveries-table">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Status</th>
+              <th>Raw / Delivery / Preview</th>
+              <th>Cloud Storage</th>
+              <th class="r">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="5" class="sub" data-label="">Loading delivery library...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card col g4 only-narrow" id="env-main"><span class="lab">Runtime</span><span>Loading...</span></section>
+  </main>
+</div>
+
+<!-- Dialog 1: Upload local asset -->
+<dialog id="as-upload-dialog" class="po-dialog" aria-labelledby="as-up-title">
+  <form class="po-body" id="as-upload-form">
+    <div class="wrap between g10">
+      <h2 class="h2 xl" id="as-up-title">Upload Local Asset</h2>
+      <span class="pill bg-pink">Local Library</span>
+    </div>
+    <div class="field">
+      <label class="lab-sm" for="as-up-task">Target Task</label>
+      <select class="select" id="as-up-task" required></select>
+    </div>
+    <div class="po-fields">
+      <div class="field">
+        <label class="lab-sm" for="as-up-cat">Asset Category</label>
+        <select class="select" id="as-up-cat" required>
+          <option value="portrait">Portrait (02-Production-Assets)</option>
+          <option value="scene">Scene Reference (02-Production-Assets)</option>
+          <option value="voice">Voice Sample WAV (02-Production-Assets)</option>
+          <option value="raw_original">Raw Source (01-Raw-Sources)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lab-sm" for="as-up-role">Role / Scene Key (optional)</label>
+        <input class="input" id="as-up-role" type="text" placeholder="e.g., Host Nova, Studio Desk">
+      </div>
+    </div>
+    <div class="field">
+      <label class="lab-sm" for="as-up-file">Choose Local File</label>
+      <input class="file-pick" id="as-up-file" type="file" required>
+      <span class="small sub">Images: PNG/JPG/WEBP (auto-checks dimensions &amp; 9:16 ratio). Voice: 2.5–4.0s, 32000Hz stereo WAV recommended.</span>
+    </div>
+    <label class="check-row" for="as-up-keep-raw">
+      <input id="as-up-keep-raw" type="checkbox">
+      <span>Also keep an untouched copy in 01-Raw-Sources/</span>
+    </label>
+    <div class="banner bg-red-soft" id="as-up-err" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn po-cancel" id="as-up-cancel">Cancel</button>
+      <button type="submit" class="btn bg-pink po-submit" id="as-up-submit">Upload &amp; Validate Specs</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog 2: Import from Google Drive (read-only sandbox browser) -->
+<dialog id="as-browse-dialog" class="po-dialog browse-dialog-wide" aria-labelledby="as-br-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h2 xl" id="as-br-title">Import Assets from Google Drive</h2>
+      <span class="pill bg-blue-soft">Read-Only Sandbox</span>
+    </div>
+    <div class="wrap between g8">
+      <div class="wrap g8">
+        <button type="button" class="btn btn-sm" id="as-br-up" disabled>Parent Folder</button>
+        <button type="button" class="btn btn-sm" id="as-br-refresh">Refresh Folder</button>
+      </div>
+      <span class="small strong path-text" id="as-br-path">Workspace Root</span>
+    </div>
+    <div class="po-fields">
+      <div class="field">
+        <label class="lab-sm" for="as-br-task">Import into Task</label>
+        <select class="select" id="as-br-task" required></select>
+      </div>
+      <div class="field">
+        <label class="lab-sm" for="as-br-cat">Asset Category</label>
+        <select class="select" id="as-br-cat">
+          <option value="portrait">Portrait</option>
+          <option value="scene">Scene</option>
+          <option value="voice">Voice</option>
+          <option value="raw_original">Raw Source</option>
+        </select>
+      </div>
+    </div>
+    <div class="browse-list" id="as-br-list">
+      <div class="empty">Loading cloud folder...</div>
+    </div>
+    <div class="banner bg-red-soft" id="as-br-err" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn po-cancel" id="as-br-cancel">Close</button>
+      <button type="button" class="btn bg-yellow po-submit" id="as-br-import" disabled>Import Selected</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Dialog 3: Disconnect Google Drive confirmation -->
+<dialog id="as-disconnect-dialog" class="po-dialog po-confirm" aria-labelledby="as-dc-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h2 xl" id="as-dc-title">Disconnect Google Drive</h2>
+      <span class="pill bg-red">Revoke Token</span>
+    </div>
+    <p>Disconnecting revokes the Google OAuth token and deletes the local credential file. You will need to re-authorize to access Cloud Drive. Existing files on Google Drive will not be deleted.</p>
+    <div class="banner bg-red-soft" id="as-dc-err" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn po-cancel" id="as-dc-cancel" autofocus>Keep Connected</button>
+      <button type="button" class="btn bg-red po-submit" id="as-dc-confirm">Confirm Disconnect</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Dialog 4: 409 project_folder_unconfirmed confirmation -->
+<dialog id="as-folder-dialog" class="po-dialog po-confirm" aria-labelledby="as-fd-title">
+  <form class="po-body" id="as-folder-form">
+    <div class="wrap between g10">
+      <h2 class="h2 xl" id="as-fd-title">Confirm Cloud Project Folder</h2>
+      <span class="pill bg-yellow">First-Time Binding</span>
+    </div>
+    <span class="small">Before uploading this task to Cloud Drive for the first time, confirm its unique folder name under <code>Workspace / VideoProjects / <span id="as-fd-year"></span></code>. Future uploads will reuse this folder.</span>
+    <div class="field" id="as-fd-existing-wrap" hidden>
+      <label class="lab-sm" for="as-fd-existing">Or bind to an existing folder under VideoProjects</label>
+      <select class="select" id="as-fd-existing"></select>
+    </div>
+    <div class="field">
+      <label class="lab-sm" for="as-fd-name">New Project Folder Name</label>
+      <input class="input" id="as-fd-name" type="text" placeholder="YYYY-MM-DD_ProjectName" required>
+    </div>
+    <div class="banner bg-red-soft" id="as-fd-err" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn po-cancel" id="as-fd-cancel">Cancel</button>
+      <button type="submit" class="btn bg-green po-submit" id="as-fd-submit">Confirm Folder &amp; Upload</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog 5: 409 remote_name_conflict handler -->
+<dialog id="as-conflict-dialog" class="po-dialog" aria-labelledby="as-cf-title">
+  <form class="po-body" id="as-conflict-form">
+    <div class="wrap between g10">
+      <h2 class="h2 xl" id="as-cf-title">Remote Filename Conflict</h2>
+      <span class="pill bg-red">Overwrite Blocked</span>
+    </div>
+    <div class="banner bg-red-soft">
+      <span>A different file with the same name already exists in Cloud Drive. Overwriting is disabled; choose a new filename or bump the version folder to retry.</span>
+    </div>
+    <div class="conflict-grid">
+      <div class="flat col g4">
+        <span class="lab-sm">Local File</span>
+        <span class="small path-text" id="as-cf-local-name"></span>
+        <span class="mono small" id="as-cf-local-meta"></span>
+      </div>
+      <div class="flat col g4 bg-yellow-soft">
+        <span class="lab-sm">Existing Remote File</span>
+        <span class="small path-text" id="as-cf-remote-name"></span>
+        <span class="mono small" id="as-cf-remote-meta"></span>
+      </div>
+    </div>
+    <div class="po-fields">
+      <div class="field">
+        <label class="lab-sm" for="as-cf-new-name">Option 1: Enter New Filename</label>
+        <input class="input" id="as-cf-new-name" type="text" placeholder="Enter a unique filename">
+      </div>
+      <div class="field">
+        <label class="lab-sm" for="as-cf-ver">Option 2: Target Version Folder</label>
+        <input class="input" id="as-cf-ver" type="text" placeholder="e.g., v002">
+      </div>
+    </div>
+    <div class="banner bg-red-soft" id="as-cf-err" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn po-cancel" id="as-cf-cancel">Abort Retry</button>
+      <button type="submit" class="btn bg-yellow po-submit" id="as-cf-submit">Retry with New Target</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog 6: backfill.requires_confirmation approval invalidation confirm -->
+<dialog id="as-backfill-dialog" class="po-dialog po-confirm" aria-labelledby="as-bf-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h2 xl" id="as-bf-title">Backfill Will Invalidate Approval</h2>
+      <span class="pill bg-pink">Re-Approval Required</span>
+    </div>
+    <p id="as-bf-msg">The file was uploaded and verified on Cloud Drive, but this task is currently Approved. Backfilling the cloud file ID into task config changes its config hash and invalidates approval; you will need to re-run preflight and approve again before execution.</p>
+    <div class="banner bg-red-soft" id="as-bf-err" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn po-cancel" id="as-bf-cancel">Cancel (Keep Index Only)</button>
+      <button type="button" class="btn bg-yellow po-submit" id="as-bf-confirm">Confirm Backfill &amp; Re-Check</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Dialog 7: Precheck contact sheet zoom viewer -->
+<dialog id="as-zoom-dialog" class="zoom-dialog" aria-labelledby="as-zm-title">
+  <div class="col g12">
+    <div class="wrap between g10">
+      <h2 class="h2" id="as-zm-title">First-Frame Precheck · Mobile Contact Sheet 270×480</h2>
+      <button class="btn btn-sm" type="button" id="as-zm-close">Close</button>
+    </div>
+    <img id="as-zm-img" src="" alt="Zoomed first-frame precheck contact sheet">
+  </div>
+</dialog>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/studio_drawer.js"></script>
+<script src="/static/js/assets.js"></script>
+<script>FGAssets.initAssetsPage();</script>
+</body>
+</html>

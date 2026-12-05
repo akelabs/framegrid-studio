@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FrameGrid Studio — Open-Source 2D Node Canvas &amp; Remote GPU Control Plane for AI Video Production</title>
+  <meta name="description" content="Open-core AI creative infrastructure. The open-source 2D node canvas and remote GPU control plane for AI video and image production teams—with @Subject locking, hard-cap budget gates, exact balance-delta ledgers, and mobile review.">
+  <meta name="theme-color" content="#FFD23F">
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FrameGrid Studio">
+  <meta property="og:title" content="FrameGrid Studio — AI Creative Infra &amp; Remote GPU Control Plane">
+  <meta property="og:description" content="2D Infinite Node Canvas, @Subject Consistency, Hard-Cap GPU Budget Approval, Exact Compute Ledger, and Mobile-First Shot Approval. MIT Open Source.">
+  <meta property="og:url" content="https://akelabs.github.io/framegrid-studio/">
+  <meta property="og:image" content="https://akelabs.github.io/framegrid-studio/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FrameGrid Studio — 2D Node Canvas &amp; Remote GPU Orchestration">
+  <meta name="twitter:description" content="Stop burning cloud GPU credits on scattered notebooks. Local-first AI film &amp; visual production workbench with hard budget gates.">
+  <meta name="twitter:image" content="https://akelabs.github.io/framegrid-studio/assets/social-preview.png">
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- ======================================================================
+       STICKY NAVIGATION
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="FrameGrid Studio Home">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="./assets/favicon.svg" alt="" width="38" height="38">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">FrameGrid Studio</span>
+          <span class="brand-tag">AI Creative Infra · MIT OSS</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="#why">Why FrameGrid</a>
+        <a class="nav-link" href="#architecture">Architecture</a>
+        <a class="nav-link" href="#workbench">Screenshots</a>
+        <a class="nav-link" href="#open-core">Open-Core</a>
+        <a class="nav-link" href="#roadmap">Roadmap</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm hide-sm" href="https://github.com/akelabs/framegrid-studio" target="_blank" rel="noopener noreferrer">
+          GitHub Repo
+        </a>
+        <a class="btn btn-sm btn-yellow" href="#quickstart">Quick Start</a>
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Toggle navigation menu"
+        >
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation" hidden>
+      <a class="nav-link" href="#why">Why FrameGrid</a>
+      <a class="nav-link" href="#architecture">Architecture &amp; Features</a>
+      <a class="nav-link" href="#workbench">Workbench Screenshots</a>
+      <a class="nav-link" href="#quickstart">30-Second Local Demo</a>
+      <a class="nav-link" href="#open-core">Open-Core &amp; Cloud</a>
+      <a class="nav-link" href="#roadmap">2027 Engineering Roadmap</a>
+      <a class="btn btn-yellow" href="https://github.com/akelabs/framegrid-studio" target="_blank" rel="noopener noreferrer">
+        View on GitHub &rarr;
+      </a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- ====================================================================
+         HERO SECTION + INTERACTIVE 2D NODE GRAPH SANDBOX
+         ==================================================================== -->
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            v0.7.0 Open-Source Beta · Bootstrapped AI Creative Infra
+          </span>
+
+          <h1 class="hero-title">
+            The open-source
+            <span class="hero-highlight">2D node canvas</span>
+            &amp; remote GPU control plane for AI video teams.
+          </h1>
+
+          <p class="hero-lead">
+            <strong>FrameGrid Studio</strong> gives AI video &amp; image production teams one local-first control plane: wire <code>@Subject</code>-consistent pipelines, enforce hard-cap cloud GPU budget gates, audit exact balance-delta costs, and approve shots on mobile.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-lg btn-yellow" href="https://github.com/akelabs/framegrid-studio" target="_blank" rel="noopener noreferrer">
+              Explore GitHub Repo &rarr;
+            </a>
+            <a class="btn btn-lg" href="#quickstart">
+              Run 30s Mock Demo
+            </a>
+          </div>
+
+          <div class="hero-specs" aria-label="Verified engineering proof points">
+            <div class="spec-chip">
+              <span class="spec-num">v0.7.0</span>
+              <span class="spec-label">Open-Source Beta (MIT)</span>
+            </div>
+            <div class="spec-chip">
+              <span class="spec-num">159 Tests</span>
+              <span class="spec-label">141 local pass · 18 live-GPU</span>
+            </div>
+            <div class="spec-chip">
+              <span class="spec-num">Zero-Build</span>
+              <span class="spec-label">Local-first architecture</span>
+            </div>
+            <div class="spec-chip">
+              <span class="spec-num">Hard Cap</span>
+              <span class="spec-label">GPU budget guardrails</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive 2D Node Canvas Micro-Sandbox -->
+        <div class="sandbox-shell" aria-label="Interactive FrameGrid Studio 2D Node Graph demonstration">
+          <div class="sandbox-topbar">
+            <div class="sandbox-dots">
+              <span class="win-dot bg-red" aria-hidden="true"></span>
+              <span class="win-dot bg-white" aria-hidden="true"></span>
+              <span class="win-dot bg-green" aria-hidden="true"></span>
+              <span class="sandbox-title">/canvas · Live Graph Demo</span>
+            </div>
+            <div class="sandbox-safety">
+              <span class="pill bg-white" id="sim-session-pill">GPU Idle · 0 CCU/hr</span>
+              <button type="button" class="btn btn-sm btn-red" id="sim-stop-btn" hidden>Emergency Stop</button>
+              <button type="button" class="btn btn-sm btn-pink" id="sim-run-btn">&#9654; Run Pending Nodes</button>
+            </div>
+          </div>
+
+          <div class="sandbox-controls">
+            <div class="preset-group" role="group" aria-label="Switch workflow preset">
+              <button type="button" class="preset-btn" data-preset="trailer" aria-pressed="true">Neon Skyline Trailer</button>
+              <button type="button" class="preset-btn" data-preset="lookbook" aria-pressed="false">Studio Lookbook</button>
+              <button type="button" class="preset-btn" data-preset="commercial" aria-pressed="false">Product Commercial</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="sim-reset-btn">Reset Layout</button>
+          </div>
+
+          <div class="sandbox-stage-scroll">
+            <div class="sandbox-stage" id="sandbox-stage">
+              <svg class="sandbox-svg" id="sandbox-svg" aria-hidden="true"></svg>
+              <div id="sandbox-edge-labels" aria-hidden="true"></div>
+              <div id="sandbox-nodes"></div>
+            </div>
+          </div>
+
+          <div class="sandbox-footer">
+            <span class="sandbox-hint">Drag any node to rewire &middot; Click <strong>Run Pending Nodes</strong> to test the Hard-Cap Gate</span>
+            <div class="ledger-ticker">
+              <span class="tag bg-yellow-soft">Bal: <span id="sim-balance">482.50 CCU</span></span>
+              <span class="tag bg-green-soft">Delta: <span id="sim-delta">-0.00 CCU</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         LIVE WORKBENCH SCREENSHOT GALLERY
+         ==================================================================== -->
+    <section class="section section-band" id="workbench">
+      <div class="container">
+        <div class="section-header-row">
+          <div class="section-header">
+            <span class="eyebrow bg-pink">Real Production Interface</span>
+            <h2 class="section-title">Inspect the Pop Studio workbench.</h2>
+            <p class="section-lead">
+              High-contrast Pop Studio chrome for rapid state scanning, paired with strict neutral-gray (<code>#F2F2F0</code>) review frames so saturated UI never distorts skin tones or color grading.
+            </p>
+          </div>
+
+          <div class="gallery-tabs" role="tablist" aria-label="Application screenshots">
+            <button type="button" class="gallery-tab" role="tab" aria-selected="true" data-gallery-tab="canvas">2D Node Canvas</button>
+            <button type="button" class="gallery-tab" role="tab" aria-selected="false" data-gallery-tab="overview">Overview &amp; Watchdog</button>
+            <button type="button" class="gallery-tab" role="tab" aria-selected="false" data-gallery-tab="ledger">Compute Ledger</button>
+            <button type="button" class="gallery-tab" role="tab" aria-selected="false" data-gallery-tab="mobile">Mobile 390px</button>
+          </div>
+        </div>
+
+        <div class="gallery-stage">
+          <div class="gallery-chrome">
+            <div class="sandbox-dots">
+              <span class="win-dot bg-red" aria-hidden="true"></span>
+              <span class="win-dot bg-yellow" aria-hidden="true"></span>
+              <span class="win-dot bg-green" aria-hidden="true"></span>
+            </div>
+            <span class="gallery-url" id="gallery-url">http://127.0.0.1:8710/canvas</span>
+            <span class="tag bg-blue-soft" id="gallery-badge">Desktop 1440px</span>
+          </div>
+
+          <div class="gallery-frame">
+            <div class="gallery-img-wrap" id="gallery-img-wrap">
+              <img
+                id="gallery-img"
+                src="./assets/hero-canvas.png"
+                alt="FrameGrid Studio 2D Infinite Node Canvas showing subject lock, image, video, and delivery nodes"
+                width="1440"
+                height="900"
+                loading="eager"
+              >
+            </div>
+          </div>
+
+          <div class="gallery-caption-bar">
+            <div class="stack-sm">
+              <h3 id="gallery-title">2D Infinite Node Canvas &amp; @Subject Consistency</h3>
+              <p class="small muted" id="gallery-desc">
+                Drag-and-wire @Subject reference anchors into downstream image, video, and stitch nodes with minimap navigation and instant auto-layout.
+              </p>
+            </div>
+            <a class="btn btn-sm btn-yellow" href="#quickstart">Launch Locally &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         WHY FRAMEGRID (4 STUDIO PAIN POINTS)
+         ==================================================================== -->
+    <section class="section" id="why">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow bg-yellow">Why FrameGrid Studio</span>
+          <h2 class="section-title">Built to fix the four ways AI film pipelines bleed time and compute.</h2>
+          <p class="section-lead">
+            Generative video models improved fast, but production tooling stayed stuck in fragile notebooks, unguarded cloud terminals, and chat threads full of unnamed MP4s.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card pain-card">
+            <span class="pain-num bg-pink">01</span>
+            <h3>Scattered Notebooks &amp; Graphs</h3>
+            <div class="pain-problem">
+              <strong>Before:</strong> Prompts, LoRA weights, keyframes, and ComfyUI JSONs live across five browser tabs and ad-hoc folders.
+            </div>
+            <div class="pain-solution">
+              <strong>FrameGrid:</strong> One persistent 2D graph synced bi-directionally with structured shot queues and SQLite state.
+            </div>
+          </article>
+
+          <article class="card pain-card">
+            <span class="pain-num bg-yellow">02</span>
+            <h3>Idle &amp; Orphan Cloud GPUs</h3>
+            <div class="pain-problem">
+              <strong>Before:</strong> Forgetting to terminate a 96 GB GPU runtime—or spawning a late orphan session—silently drains monthly credits overnight.
+            </div>
+            <div class="pain-solution">
+              <strong>FrameGrid:</strong> Mandatory pre-run CCU hard cap, idle-session alarms, and 3-step verified stop with orphan isolation.
+            </div>
+          </article>
+
+          <article class="card pain-card">
+            <span class="pain-num bg-blue">03</span>
+            <h3>Multi-Shot Character Drift</h3>
+            <div class="pain-problem">
+              <strong>Before:</strong> Copy-pasting reference images between shots breaks facial identity, wardrobe details, and lighting continuity.
+            </div>
+            <div class="pain-solution">
+              <strong>FrameGrid:</strong> First-class <code>@Subject</code> registry nodes inject canonical anchors directly into every wired image and video shot.
+            </div>
+          </article>
+
+          <article class="card pain-card">
+            <span class="pain-num bg-green">04</span>
+            <h3>Slow Director &amp; Client Review</h3>
+            <div class="pain-problem">
+              <strong>Before:</strong> Producers wait until they return to a workstation to inspect takes, approve reruns, or green-light GPU spend.
+            </div>
+            <div class="pain-solution">
+              <strong>FrameGrid:</strong> Dedicated 390px mobile views (<code>/m</code>) for neutral-gray shot inspection, one-tap budget sign-off, and remote stop.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CORE ARCHITECTURE & FEATURES
+         ==================================================================== -->
+    <section class="section section-band" id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow bg-blue">Core Architecture &amp; Features</span>
+          <h2 class="section-title">Production-grade guardrails wrapped in a fast visual studio.</h2>
+          <p class="section-lead">
+            Every subsystem is engineered around deterministic local state, explicit human-in-the-loop cost control, and zero silent cloud side effects.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card feature-card">
+            <div class="feature-head">
+              <div>
+                <span class="tag bg-pink-soft">Canvas Engine · /canvas</span>
+                <h3 style="margin-block-start: 0.45rem;">2D Infinite Node Canvas &amp; @Subject Consistency</h3>
+              </div>
+              <span class="pill bg-pink">SVG + DOM</span>
+            </div>
+            <p class="muted">
+              Pan, zoom, and wire multi-stage creative graphs on an infinite dot-grid canvas with live SVG Bezier edges, a clickable minimap, and instant auto-layout.
+            </p>
+            <ul class="feature-list">
+              <li>Spawn downstream <strong>Image</strong>, <strong>Video Shot</strong>, and <strong>Delivery Stitch</strong> nodes straight from any output port.</li>
+              <li>Bind reusable <code>@Subject</code> reference packs once and propagate identity across every linked scene.</li>
+              <li>Switch seamlessly between the 2D canvas and tabular storyboard shot lists backed by the same database records.</li>
+            </ul>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-head">
+              <div>
+                <span class="tag bg-yellow-soft">Compute Safety · PowerManager</span>
+                <h3 style="margin-block-start: 0.45rem;">Hard-Cap GPU Budget Approval &amp; Auto-Shutdown Watchdog</h3>
+              </div>
+              <span class="pill bg-yellow">Zero Silent Spend</span>
+            </div>
+            <p class="muted">
+              Compute jobs never fire without a deliberate human budget cap. Session lifecycle transitions are verified against live runtime telemetry, never assumed.
+            </p>
+            <ul class="feature-list">
+              <li><strong>Blank-by-default CCU cap modal:</strong> Forces intentional entry; budgets above 30 CCU require a second explicit check.</li>
+              <li><strong>3-step stop verification:</strong> Issues stop, confirms two consecutive empty session polls, then reconciles post-stop usage delta.</li>
+              <li><strong>Strict external session isolation:</strong> Detects foreign or unknown <code>[?]</code> sessions read-only and refuses to terminate outside workloads.</li>
+            </ul>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-head">
+              <div>
+                <span class="tag bg-green-soft">FinOps Accounting · /ledger</span>
+                <h3 style="margin-block-start: 0.45rem;">Exact Balance-Delta Compute Ledger</h3>
+              </div>
+              <span class="pill bg-green">Measured Only</span>
+            </div>
+            <p class="muted">
+              Stop guessing what an AI commercial actually cost. FrameGrid computes true spend from pre- and post-session balance deltas and isolates unverified estimates.
+            </p>
+            <ul class="feature-list">
+              <li><strong>Measured vs. Estimated firewall:</strong> Estimated rows carry an explicit badge and are excluded from official cumulative totals.</li>
+              <li><strong>Unit economics per deliverable:</strong> Tracks usable clips, rerun ratios, and real CCU cost per approved shot.</li>
+              <li><strong>Append-safe audit trail:</strong> Persists session history, endpoint metadata, and timeline events locally in SQLite.</li>
+            </ul>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-head">
+              <div>
+                <span class="tag bg-blue-soft">Director Ergonomics · /m</span>
+                <h3 style="margin-block-start: 0.45rem;">Mobile-First Shot Approval &amp; Loopback Security</h3>
+              </div>
+              <span class="pill bg-blue">390px Ready</span>
+            </div>
+            <p class="muted">
+              Designed for creative leads reviewing dailies on phones over private tunnels—without relaxing strict browser security boundaries on the host machine.
+            </p>
+            <ul class="feature-list">
+              <li>Dedicated <code>/m</code>, <code>/m/approve</code>, and <code>/m/review</code> flows with large touch targets and zero horizontal overflow.</li>
+              <li>Adaptive SSE polling shifts from <code>5s</code> during active GPU runs to <code>60s</code> when idle to minimize overhead.</li>
+              <li>Binds exclusively to <code>127.0.0.1</code> with <code>Host</code>, <code>Origin</code>, and custom write-header verification on every mutating request.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- System Architecture Strip -->
+        <div class="arch-strip">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <h3 style="font-size: 1.25rem;">Local-First Control Plane Architecture</h3>
+            <span class="tag bg-yellow-soft">Python 3.12 · FastAPI · SQLite · Vanilla ES</span>
+          </div>
+          <div class="arch-flow">
+            <div class="arch-box bg-yellow-soft">
+              <span class="arch-layer">1. Studio Clients</span>
+              <strong>Pop Studio Web &amp; /m Mobile</strong>
+              <span class="small muted">2D SVG/DOM node graph, SSE live state, neutral-gray review UI.</span>
+            </div>
+            <div class="arch-box bg-blue-soft">
+              <span class="arch-layer">2. Control Plane</span>
+              <strong>FastAPI + Guard Middleware</strong>
+              <span class="small muted">Loopback bind, Host/Origin/header write gates, SQLite WAL state.</span>
+            </div>
+            <div class="arch-box bg-pink-soft">
+              <span class="arch-layer">3. Safety Watchdog</span>
+              <strong>PowerManager &amp; Ledger</strong>
+              <span class="small muted">Hard CCU caps, 2x verified stop, orphan detector, delta accounting.</span>
+            </div>
+            <div class="arch-box bg-green-soft">
+              <span class="arch-layer">4. Compute Adapters</span>
+              <strong>Pluggable GPU Backends</strong>
+              <span class="small muted">Colab CLI &amp; Mock today; Modal, RunPod &amp; Lambda adapters next.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         30-SECOND LOCAL DEMO
+         ==================================================================== -->
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow bg-green">30-Second Local Demo</span>
+          <h2 class="section-title">Clone and run the full workbench—zero GPU required.</h2>
+          <p class="section-lead">
+            <code>--mode mock</code> boots a realistic local sandbox pre-seeded with <code>@Nova</code> and <code>@Atlas</code> subjects, an editable 2D node graph, simulated GPU approval flows, and a sample compute ledger.
+          </p>
+        </div>
+
+        <div class="demo-grid">
+          <div class="terminal-card">
+            <div class="terminal-head">
+              <div class="os-tabs" role="tablist" aria-label="Choose operating system">
+                <button type="button" class="os-tab" role="tab" aria-selected="true" data-os-tab="unix">macOS / Linux</button>
+                <button type="button" class="os-tab" role="tab" aria-selected="false" data-os-tab="windows">Windows (PowerShell)</button>
+              </div>
+              <button type="button" class="copy-btn" id="demo-copy-btn">Copy commands</button>
+            </div>
+            <pre class="terminal-code"><code id="demo-code-block"></code></pre>
+          </div>
+
+          <aside class="demo-checklist">
+            <div class="card bg-yellow-soft stack-sm">
+              <h3>What boots in mock mode</h3>
+              <ul class="feature-list">
+                <li><strong>2D Canvas (<code>/canvas</code>):</strong> Pre-wired trailer &amp; lookbook graphs ready to drag, spawn, and batch-run.</li>
+                <li><strong>Watchdog &amp; Ledger (<code>/ledger</code>):</strong> Simulated G4 GPU start/stop transitions and measured balance deltas.</li>
+                <li><strong>Mobile Approval (<code>/m</code>):</strong> Inspect responsive shot approval flows in DevTools or on a local device.</li>
+              </ul>
+            </div>
+
+            <div class="card stack-sm">
+              <h3>Run the automated test suite</h3>
+              <p class="small muted">Verify backend state machines, write-guard middleware, budget gates, and ledger arithmetic locally with zero cloud calls:</p>
+              <div class="card-flat bg-media mono xs">
+                pytest app/tests -q
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         OPEN-CORE & CLOUD ROADMAP
+         ==================================================================== -->
+    <section class="section section-band" id="open-core">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow bg-pink">Open-Core &amp; Cloud Roadmap</span>
+          <h2 class="section-title">Free MIT local core forever. Managed cloud workspaces for scaling teams.</h2>
+          <p class="section-lead">
+            FrameGrid Studio follows a transparent open-core model: single-operator production and local GPU safety guardrails stay MIT-licensed forever, while managed multi-cloud orchestration and team workspaces power commercial studios.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card tier-card bg-white">
+            <div class="tier-price-row">
+              <div>
+                <span class="tag bg-green-soft">Available Now · v0.7.0 Beta</span>
+                <h3 style="margin-block-start: 0.45rem; font-size: 1.45rem;">Open-Source Local Core</h3>
+              </div>
+              <span class="tier-price">Free · MIT</span>
+            </div>
+            <p class="muted">
+              Full local-first production workbench running on your own workstation with zero vendor lock-in and complete source visibility.
+            </p>
+            <ul class="feature-list">
+              <li>Infinite 2D node canvas, <code>@Subject</code> registry &amp; storyboard sync</li>
+              <li>Hard-cap GPU budget approval gate, idle alarms &amp; 3-step verified stop</li>
+              <li>Exact balance-delta compute ledger with unit cost per usable shot</li>
+              <li>390px mobile approval UI (<code>/m</code>) &amp; zero-GPU <code>--mode mock</code> sandbox</li>
+              <li>159 automated pytest checks (141 zero-GPU local pass + 18 live-GPU integration)</li>
+            </ul>
+            <div class="tier-foot">
+              <a class="btn btn-yellow" href="#quickstart">Install Local Core &rarr;</a>
+              <a class="btn" href="https://github.com/akelabs/framegrid-studio" target="_blank" rel="noopener noreferrer">View Source</a>
+            </div>
+          </article>
+
+          <article class="card tier-card bg-yellow-soft">
+            <div class="tier-price-row">
+              <div>
+                <span class="tag bg-blue" style="color: #fff;">In Active Development · 2027</span>
+                <h3 style="margin-block-start: 0.45rem; font-size: 1.45rem;">Managed Cloud &amp; Team Workspace</h3>
+              </div>
+              <span class="tier-price">Early Access</span>
+            </div>
+            <p class="muted">
+              Built for distributed AI commercial studios, agencies, and post-production teams needing shared state, multi-cloud GPUs, and enterprise budget governance.
+            </p>
+            <ul class="feature-list">
+              <li>Multi-cloud GPU fleet routing across <strong>Modal, RunPod, Lambda &amp; GCP</strong></li>
+              <li>Real-time <strong>CRDT multiplayer canvas sync</strong> for directors &amp; VFX leads</li>
+              <li>Multi-tenant RBAC, shared <code>@Subject</code> libraries &amp; cloud asset sync</li>
+              <li>Per-client spend caps, automated fault recovery &amp; invoice-ready ledgers</li>
+              <li>Dedicated onboarding &amp; design-partner feedback loop via GitHub</li>
+            </ul>
+            <div class="tier-foot">
+              <a class="btn btn-ink" href="https://github.com/akelabs/framegrid-studio/discussions" target="_blank" rel="noopener noreferrer">Request Early Access on GitHub &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PUBLIC ENGINEERING ROADMAP (Q1-Q2 2027)
+         ==================================================================== -->
+    <section class="section" id="roadmap">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow bg-yellow">Public Engineering Roadmap · Q1–Q2 2027</span>
+          <h2 class="section-title">Concrete technical milestones on our public backlog.</h2>
+          <p class="section-lead">
+            Every milestone builds directly on our tested v0.7.0 control plane—moving from single-host local orchestration to multi-cloud GPU adapters, multiplayer CRDT editing, and strict end-to-end verification.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card roadmap-card bg-green-soft">
+            <span class="roadmap-badge bg-green">Shipped · v0.7.0 Beta</span>
+            <h3>Local Control Plane</h3>
+            <ul class="roadmap-items">
+              <li>2D infinite node canvas with SVG edges &amp; auto-layout</li>
+              <li><code>@Subject</code> consistency registry &amp; shot queue sync</li>
+              <li>Hard-cap CCU approval gate &amp; 3-step verified stop watchdog</li>
+              <li>Exact balance-delta ledger &amp; 390px mobile approval UI</li>
+              <li>159 automated pytest checks (141 local pass) &amp; zero-GPU mock sandbox</li>
+            </ul>
+          </article>
+
+          <article class="card roadmap-card bg-yellow-soft">
+            <span class="roadmap-badge bg-yellow">Q1 2027</span>
+            <h3>Multi-Cloud GPU Adapters</h3>
+            <ul class="roadmap-items">
+              <li>Pluggable compute adapters for <strong>Modal, RunPod, Lambda &amp; GCP</strong></li>
+              <li>Unified spot/on-demand burn telemetry &amp; budget guard parity</li>
+              <li>Automated stall &amp; orphan-session fault recovery across clouds</li>
+              <li>Hardware profiles for L4, A100, H100 &amp; RTX PRO 6000</li>
+            </ul>
+          </article>
+
+          <article class="card roadmap-card bg-pink-soft">
+            <span class="roadmap-badge bg-pink">Q1–Q2 2027</span>
+            <h3>E2E Suite &amp; Progressive TS</h3>
+            <ul class="roadmap-items">
+              <li>Full <strong>Playwright E2E suite</strong> across 1440px desktop &amp; 390px mobile</li>
+              <li>Progressive <strong>TypeScript migration</strong> for canvas graph &amp; state modules</li>
+              <li>Visual regression snapshots for neutral-gray QC views</li>
+              <li>Deterministic adapter contract harnesses in GitHub Actions</li>
+            </ul>
+          </article>
+
+          <article class="card roadmap-card bg-blue-soft">
+            <span class="roadmap-badge bg-blue" style="color: #fff;">Q2 2027</span>
+            <h3>CRDT Sync &amp; Team Cloud</h3>
+            <ul class="roadmap-items">
+              <li><strong>CRDT multiplayer canvas sync</strong> for live director + artist sessions</li>
+              <li><strong>Multi-tenant RBAC</strong> &amp; encrypted cloud asset sync</li>
+              <li>Shared studio <code>@Subject</code> libraries &amp; per-client budget pools</li>
+              <li>OpenTimelineIO (OTIO) &amp; NLE conform export</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         OPEN SOURCE CTA BANNER
+         ==================================================================== -->
+    <section class="section">
+      <div class="container">
+        <div class="card bg-yellow" style="padding: clamp(1.75rem, 4vw, 3rem);">
+          <div class="section-header-row" style="margin-block-end: 0; align-items: center;">
+            <div class="stack-md" style="max-width: 42rem;">
+              <span class="tag bg-white" style="align-self: flex-start;">MIT Licensed · Built by AkeLabs</span>
+              <h2 class="section-title">Build predictable AI video infrastructure with us.</h2>
+              <p class="section-lead" style="color: var(--c-ink);">
+                Explore the codebase, try mock mode in 30 seconds, or open a PR for your preferred cloud GPU provider adapter.
+              </p>
+            </div>
+            <div class="row-wrap">
+              <a class="btn btn-lg btn-ink" href="https://github.com/akelabs/framegrid-studio" target="_blank" rel="noopener noreferrer">
+                Browse GitHub Repo &rarr;
+              </a>
+              <a class="btn btn-lg" href="https://github.com/akelabs/framegrid-studio/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">
+                Read Contributing Guide
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       HARD-CAP GPU BUDGET APPROVAL MODAL (INTERACTIVE SANDBOX)
+       ====================================================================== -->
+  <dialog id="budget-dialog" class="budget-dialog" aria-labelledby="budget-dialog-title">
+    <form class="dialog-body" id="budget-form" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h2 id="budget-dialog-title" style="font-size: 1.35rem;">Hard-Cap GPU Budget Approval</h2>
+        <span class="pill bg-yellow">Human Gate</span>
+      </div>
+
+      <div class="card-flat bg-yellow-soft stack-sm small" id="sim-budget-summary"></div>
+
+      <div class="stack-sm">
+        <label class="strong small" for="sim-cap-input">
+          Maximum allowed CCU burn for this batch (required, defaults to empty)
+        </label>
+        <div class="cap-row">
+          <input
+            id="sim-cap-input"
+            class="cap-input"
+            type="number"
+            min="0.1"
+            step="0.1"
+            placeholder="e.g. 2.5"
+            required
+          >
+          <button type="button" class="btn btn-sm" data-cap-fill="2.5">2.5 CCU</button>
+          <button type="button" class="btn btn-sm" data-cap-fill="5.0">5.0 CCU</button>
+          <button type="button" class="btn btn-sm" data-cap-fill="35.0">Test 35 CCU</button>
+        </div>
+      </div>
+
+      <div class="warn-box" id="sim-over30-box" hidden>
+        <strong>High-Budget Warning: Cap exceeds 30 CCU. Verify node count before proceeding.</strong>
+        <label class="check-label" for="sim-over30-chk">
+          <input id="sim-over30-chk" type="checkbox">
+          <span>I confirm this canvas batch cap exceeds 30 CCU</span>
+        </label>
+      </div>
+
+      <div class="card-flat bg-red-soft mono xs" id="sim-budget-err" hidden></div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="sim-budget-cancel">Cancel</button>
+        <button type="submit" class="btn btn-green">Approve Cap &amp; Launch</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ======================================================================
+       FOOTER
+       ====================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="row-wrap">
+            <img src="./assets/favicon.svg" alt="" width="32" height="32" style="border-radius: 7px; border: 2px solid #FFF8E7;">
+            <strong style="font-family: var(--font-display); font-size: 1.15rem;">FrameGrid Studio</strong>
+          </div>
+          <p class="small" style="color: rgba(255, 248, 231, 0.8); max-width: 34ch;">
+            Open-source 2D node canvas and remote GPU orchestration workbench for AI video and image production teams.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <span class="footer-heading">Project</span>
+          <a class="footer-link" href="https://github.com/akelabs/framegrid-studio" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="footer-link" href="https://github.com/akelabs/framegrid-studio/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation (EN)</a>
+          <a class="footer-link" href="https://github.com/akelabs/framegrid-studio/blob/main/README.zh-CN.md" target="_blank" rel="noopener noreferrer">中文文档 (ZH)</a>
+          <a class="footer-link" href="https://github.com/akelabs/framegrid-studio/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+        </div>
+
+        <div class="footer-col">
+          <span class="footer-heading">Community</span>
+          <a class="footer-link" href="https://github.com/akelabs/framegrid-studio/issues" target="_blank" rel="noopener noreferrer">Issue Tracker</a>
+          <a class="footer-link" href="https://github.com/akelabs/framegrid-studio/discussions" target="_blank" rel="noopener noreferrer">Discussions</a>
+          <a class="footer-link" href="https://github.com/akelabs/framegrid-studio/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing Guide</a>
+        </div>
+
+        <div class="footer-col">
+          <span class="footer-heading">Sections</span>
+          <a class="footer-link" href="#why">Why FrameGrid</a>
+          <a class="footer-link" href="#architecture">Architecture</a>
+          <a class="footer-link" href="#open-core">Open-Core &amp; Cloud</a>
+          <a class="footer-link" href="#roadmap">2027 Roadmap</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 AkeLabs. Released under the MIT License.</span>
+        <span>
+          Independent open-source project. Not affiliated with, endorsed by, or sponsored by Google Colab or ComfyUI.
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

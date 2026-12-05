@@ -1,0 +1,252 @@
+{
+  "generated_at": "2026-12-05T09:00:00Z",
+  "monthly_quota_ccu": 2500,
+  "monthly_quota_source": "Configured monthly compute-unit reference budget (2,500 CCU demo baseline; not a live billing balance)",
+  "notes": "Synthetic demonstration ledger for FrameGrid Studio. Entries with count_in_total=false are reconciliation comparisons excluded from monthly totals; ccu_is_estimate=true marks estimated rows.",
+  "entries": [
+    {
+      "id": "L001",
+      "date": "2026-12-01",
+      "project": "Local CPU Smoke & Pipeline Calibration",
+      "executor": "workstation-01",
+      "machine": "CPU",
+      "session": "cpu-smoke-20261201-0900",
+      "ccu": 0.0,
+      "ccu_is_estimate": false,
+      "usable_clips": null,
+      "reruns": 0,
+      "unit_ccu_per_clip": null,
+      "note": "End-to-end CLI smoke test (allocate, upload, exec, download, stop). Balance remained flat at 2500.00 CCU.",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    },
+    {
+      "id": "L002",
+      "date": "2026-12-01",
+      "project": "Neon Skyline Trailer (Sample 01)",
+      "executor": "workstation-01",
+      "machine": "G4",
+      "session": "g4-neon-skyline-s1-s5",
+      "ccu": 5.42,
+      "ccu_is_estimate": false,
+      "usable_clips": 5,
+      "reruns": 1,
+      "unit_ccu_per_clip": 1.084,
+      "note": "Initial 5-shot Ref2VA pass (S1-S5) at 768x1344, 5s per clip. Settled by pre/post balance delta (2500.00 -> 2494.58 CCU).",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    },
+    {
+      "id": "L003",
+      "date": "2026-12-02",
+      "project": "Neon Skyline Trailer (Sample 01)",
+      "executor": "workstation-01",
+      "machine": "G4",
+      "session": "g4-neon-skyline-s6-s8",
+      "ccu": 3.18,
+      "ccu_is_estimate": false,
+      "usable_clips": 3,
+      "reruns": 0,
+      "unit_ccu_per_clip": 1.06,
+      "note": "Action sequence S6-S8 with @Nova anchor lock and synchronized dialogue track. Balance delta 2494.58 -> 2491.40 CCU.",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    },
+    {
+      "id": "L004",
+      "date": "2026-12-02",
+      "project": "Neon Skyline Trailer (Sample 01)",
+      "executor": "workstation-01",
+      "machine": "G4",
+      "session": "g4-neon-skyline-s6-s8",
+      "ccu": 3.45,
+      "ccu_is_estimate": true,
+      "usable_clips": null,
+      "reruns": null,
+      "unit_ccu_per_clip": null,
+      "note": "[Reconciliation comparison, excluded from total] Runtime-duration estimate (20.6 min x 10.05 CCU/hr) vs settled delta 3.18 CCU in L003.",
+      "source": "demo_seed_duration_estimate",
+      "count_in_total": false
+    },
+    {
+      "id": "L005",
+      "date": "2026-12-03",
+      "project": "Studio Lookbook - @Nova Campaign",
+      "executor": "studio-render-node",
+      "machine": "G4",
+      "session": "g4-nova-lookbook-4mp",
+      "ccu": 1.85,
+      "ccu_is_estimate": false,
+      "usable_clips": 6,
+      "reruns": 0,
+      "unit_ccu_per_clip": 0.308,
+      "note": "Batch image generation for @Nova 4MP keyframe wardrobe variants (6 hero stills + 2x2 storyboard grid). Balance 2491.40 -> 2489.55 CCU.",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    },
+    {
+      "id": "L006",
+      "date": "2026-12-03",
+      "project": "Studio Lookbook - @Nova Campaign",
+      "executor": "studio-render-node",
+      "machine": "G4",
+      "session": "g4-nova-lookbook-motion",
+      "ccu": 4.26,
+      "ccu_is_estimate": false,
+      "usable_clips": 4,
+      "reruns": 1,
+      "unit_ccu_per_clip": 1.065,
+      "note": "Image-to-video lookbook shots derived from starred 4MP keyframes; S3 standard rerun passed QC. Balance 2489.55 -> 2485.29 CCU.",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    },
+    {
+      "id": "L007",
+      "date": "2026-12-04",
+      "project": "Atlas Cyberpunk Teaser",
+      "executor": "workstation-02",
+      "machine": "G4",
+      "session": "g4-atlas-teaser-batch1",
+      "ccu": 4.92,
+      "ccu_is_estimate": false,
+      "usable_clips": 4,
+      "reruns": 1,
+      "unit_ccu_per_clip": 1.23,
+      "note": "Wide rooftop establishing shots with @Atlas subject anchor + rainy neon lighting pass. Balance 2485.29 -> 2480.37 CCU.",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    },
+    {
+      "id": "L008",
+      "date": "2026-12-04",
+      "project": "Atlas Cyberpunk Teaser",
+      "executor": "workstation-02",
+      "machine": "G4",
+      "session": "g4-atlas-orphan-reclaim",
+      "ccu": 0.42,
+      "ccu_is_estimate": false,
+      "usable_clips": 0,
+      "reruns": 0,
+      "unit_ccu_per_clip": null,
+      "note": "Allocation timed out on first attempt; watchdog automatically reclaimed late-arriving orphan session before retry. Balance 2480.37 -> 2479.95 CCU.",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    },
+    {
+      "id": "L009",
+      "date": "2026-12-04",
+      "project": "Atlas Cyberpunk Teaser",
+      "executor": "workstation-02",
+      "machine": "CPU",
+      "session": "cpu-preflight-check",
+      "ccu": 0.0,
+      "ccu_is_estimate": false,
+      "usable_clips": null,
+      "reruns": 0,
+      "unit_ccu_per_clip": null,
+      "note": "Zero-CCU preflight manifest verification and 48kHz audio normalization dry run.",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    },
+    {
+      "id": "L010",
+      "date": "2026-12-05",
+      "project": "Studio Lookbook - @Nova Campaign",
+      "executor": "workstation-01",
+      "machine": "G4",
+      "session": "g4-nova-final-cut",
+      "ccu": 2.75,
+      "ccu_is_estimate": false,
+      "usable_clips": 3,
+      "reruns": 0,
+      "unit_ccu_per_clip": 0.917,
+      "note": "Final close-up pickups and BT.709 color-verified delivery cut exported at 48kHz stereo. Balance 2479.95 -> 2477.20 CCU.",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    },
+    {
+      "id": "L011",
+      "date": "2026-12-05",
+      "project": "Neon Skyline Trailer (Sample 01)",
+      "executor": "workstation-01",
+      "machine": "G4",
+      "session": "g4-neon-skyline-pickups",
+      "ccu": 1.9,
+      "ccu_is_estimate": true,
+      "usable_clips": 2,
+      "reruns": 0,
+      "unit_ccu_per_clip": 0.95,
+      "note": "Estimated compute usage while a concurrent external session was active on the same account.",
+      "source": "demo_seed_concurrent_estimate",
+      "count_in_total": false
+    },
+    {
+      "id": "L012",
+      "date": "2026-12-05",
+      "project": "FrameGrid Canvas Calibration Run",
+      "executor": "workstation-01",
+      "machine": "G4",
+      "session": "g4-canvas-calibration-20261205",
+      "ccu": 1.64,
+      "ccu_is_estimate": false,
+      "usable_clips": 4,
+      "reruns": 0,
+      "unit_ccu_per_clip": 0.41,
+      "note": "Warm-runtime reuse test across 2D canvas image generation and Ref2VA video node handoff. Balance 2477.20 -> 2475.56 CCU.",
+      "source": "demo_seed_balance_delta",
+      "count_in_total": true
+    }
+  ],
+  "balance_readings": [
+    {
+      "measured_at": "2026-12-01T08:55:00Z",
+      "balance_ccu": 2500.0,
+      "source": "demo_seed_reading (pre-smoke baseline)"
+    },
+    {
+      "measured_at": "2026-12-01T09:12:00Z",
+      "balance_ccu": 2500.0,
+      "source": "demo_seed_reading (post-CPU smoke)"
+    },
+    {
+      "measured_at": "2026-12-01T14:40:00Z",
+      "balance_ccu": 2494.58,
+      "source": "demo_seed_reading (after g4-neon-skyline-s1-s5)"
+    },
+    {
+      "measured_at": "2026-12-02T11:25:00Z",
+      "balance_ccu": 2491.4,
+      "source": "demo_seed_reading (after g4-neon-skyline-s6-s8)"
+    },
+    {
+      "measured_at": "2026-12-03T09:18:00Z",
+      "balance_ccu": 2489.55,
+      "source": "demo_seed_reading (after g4-nova-lookbook-4mp)"
+    },
+    {
+      "measured_at": "2026-12-03T16:05:00Z",
+      "balance_ccu": 2485.29,
+      "source": "demo_seed_reading (after g4-nova-lookbook-motion)"
+    },
+    {
+      "measured_at": "2026-12-04T12:15:00Z",
+      "balance_ccu": 2480.37,
+      "source": "demo_seed_reading (after g4-atlas-teaser-batch1)"
+    },
+    {
+      "measured_at": "2026-12-04T12:42:00Z",
+      "balance_ccu": 2479.95,
+      "source": "demo_seed_reading (after orphan reclaim)"
+    },
+    {
+      "measured_at": "2026-12-05T07:50:00Z",
+      "balance_ccu": 2477.2,
+      "source": "demo_seed_reading (after g4-nova-final-cut)"
+    },
+    {
+      "measured_at": "2026-12-05T09:40:00Z",
+      "balance_ccu": 2475.56,
+      "source": "demo_seed_reading (after g4-canvas-calibration-20261205)"
+    }
+  ]
+}

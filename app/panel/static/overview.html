@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrameGrid Studio · Overview</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="shell">
+  <!-- Side Navigation (switches to bottom nav on narrow screens) -->
+  <nav class="side-nav" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub">GPU · Canvas · Render</span></div>
+    </div>
+    <div class="nav-list">
+      <a class="nav-item active" href="/" data-page="overview" aria-current="page"><span class="nav-long">Overview</span><span class="nav-short">Home</span></a>
+      <a class="nav-item" href="/canvas" data-page="canvas"><span class="nav-long">2D Canvas</span><span class="nav-short">Canvas</span></a>
+      <a class="nav-item" href="/tasks" data-page="tasks"><span class="nav-long">Task Queue</span><span class="nav-short">Tasks</span></a>
+      <a class="nav-item" href="/review" data-page="review"><span class="nav-long">Review &amp; QC</span><span class="nav-short">Review</span></a>
+      <a class="nav-item" href="/assets" data-page="assets"><span class="nav-long">Assets &amp; Drive</span><span class="nav-short">Assets</span></a>
+      <a class="nav-item" href="/ledger" data-page="ledger"><span class="nav-long">Compute &amp; Ledger</span><span class="nav-short">Ledger</span></a>
+    </div>
+    <div class="flat col nav-env" id="env-nav"><span class="lab">Runtime</span><span>Loading...</span></div>
+  </nav>
+
+  <!-- Narrow Viewport Header -->
+  <header class="mobile-head">
+    <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub" id="m-host">Runtime loading...</span></div>
+    <div class="m-head-right">
+      <a class="btn btn-sm bg-white" href="/m" data-page="phone_home">Mobile View</a>
+      <span id="m-mode"></span>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div class="wrap g12"><h1 class="h1">Overview</h1><span id="mode-pill" class="only-wide"></span></div>
+      <div class="wrap g12">
+        <button type="button" class="btn" id="btn-refresh">Check Balance</button>
+        <a class="btn bg-yellow" href="/canvas" data-page="canvas">Open Canvas</a>
+        <a class="btn bg-pink" href="/tasks#create" data-page="tasks">New Task</a>
+      </div>
+    </div>
+
+    <!-- Balance refresh or action error -->
+    <div class="banner bg-red-soft" id="refresh-error" hidden>
+      <span class="strong" id="refresh-error-label">Balance check failed:</span><span class="mono grow" id="refresh-error-text"></span>
+      <button type="button" class="btn" id="refresh-error-close">Dismiss</button>
+    </div>
+    <!-- Initial read API errors -->
+    <div class="banner bg-red-soft col" id="load-error" hidden></div>
+
+    <!-- Orphan / external / unknown GPU session banner -->
+    <div class="banner bg-pink-soft" id="orphan-banner" role="status" hidden></div>
+
+    <!-- Idle notice when boot succeeded without dispatching any queued task -->
+    <div class="banner bg-red-soft between" id="idle-skip-banner" role="alert" hidden>
+      <div class="col g4 grow">
+        <span class="h3">Idle GPU Alert</span>
+        <span id="idle-skip-text"></span>
+        <span class="small sub" id="idle-skip-meta"></span>
+      </div>
+      <button type="button" class="btn bg-red" id="idle-skip-stop-btn" hidden>Stop Now</button>
+    </div>
+
+    <!-- Live power-on progress card -->
+    <section class="card power-progress-card" id="power-on-card" aria-live="polite" hidden></section>
+
+    <!-- 3-step shutdown verification card -->
+    <section class="card stop-card" id="stop-steps-card" aria-live="polite" hidden></section>
+
+    <!-- Stat Cards -->
+    <section class="stats" aria-label="Compute Summary">
+      <div class="card tight bg-yellow" id="card-balance">
+        <span class="lab-sm" id="bal-when">Balance · Loading...</span>
+        <span class="num-big"><span id="bal-num">—</span> <span class="unit">CCU</span></span>
+        <span class="small strong" id="bal-est-hours"></span>
+        <span class="small strong" id="bal-rate"></span>
+        <span class="small" id="bal-src"></span>
+        <span id="bal-flags" class="wrap g8"></span>
+      </div>
+      <div class="card tight col g4" id="card-month">
+        <span class="lab-sm">Month Used / Allowance</span>
+        <span class="num-big"><span id="mon-num">—</span> <span class="unit">/ <span class="num" id="mon-quota">—</span></span></span>
+        <div class="bar" aria-hidden="true"><i id="mon-bar"></i></div>
+        <span class="small" id="mon-src">Source: /api/ledger</span>
+      </div>
+      <div class="card tight" id="card-rate">
+        <span class="lab-sm">Active Burn Rate</span>
+        <span class="num-big"><span id="rate-num">—</span> <span class="unit">CCU/hr</span></span>
+        <span class="small strong" id="rate-sub">Loading...</span>
+      </div>
+      <div class="card tight" id="card-count">
+        <span class="lab-sm">Total / Non-Managed</span>
+        <span class="num-big" id="count-num">— / —</span>
+        <span class="small strong" id="count-sub">Loading...</span>
+      </div>
+    </section>
+
+    <div class="split">
+      <div>
+        <!-- Primary GPU Status Block -->
+        <section class="card machine bg-blue" id="machine" aria-live="polite">
+          <div class="machine-info">
+            <div class="wrap g10"><h2 class="h2 xl" id="m-title">Loading...</h2><span class="pill" id="m-rate"></span></div>
+            <span id="m-detail"></span>
+            <span class="small" id="m-measured"></span>
+          </div>
+          <div class="machine-acts">
+            <button type="button" class="btn-big bg-green" id="btn-power">Power On</button>
+            <button type="button" class="btn" id="btn-cpu">Boot CPU Check (0 CCU)</button>
+          </div>
+        </section>
+
+        <!-- Active Sessions -->
+        <section class="card col g12">
+          <div class="wrap between g12"><h2 class="h2">Active Sessions</h2><span class="sub" id="sess-measured"></span></div>
+          <div class="list" id="sess-list"><div class="empty">Loading...</div></div>
+          <span class="small">Only managed named sessions offer Stop; only unnamed late orphans from this boot offer Single-Endpoint Unassign; external and unknown [?] sessions are read-only alerts and are never terminated automatically.</span>
+        </section>
+
+        <!-- Queued Tasks -->
+        <section class="card col g12" id="overview-tasks-card">
+          <div class="wrap between g12">
+            <div class="wrap g8"><h2 class="h2">Task Queue</h2><span class="pill" id="ov-tasks-pill">Loading...</span></div>
+            <a class="btn btn-sm" href="/tasks" data-page="tasks">Open Queue</a>
+          </div>
+          <div class="wrap g8" id="ov-tasks-summary"></div>
+          <div class="list" id="ov-tasks-list"><div class="empty">Loading...</div></div>
+        </section>
+      </div>
+
+      <aside>
+        <!-- Runtime card on narrow screens -->
+        <section class="card col g4 only-narrow" id="env-main"><span class="lab">Runtime</span><span>Loading...</span></section>
+
+        <!-- Latest Ledger Entry -->
+        <section class="card col g8">
+          <h2 class="h2">Latest Ledger Entry</h2>
+          <div class="col g8" id="last-entry"><span class="sub">Loading...</span></div>
+          <a class="btn self-start" href="/ledger" data-page="ledger">Open Ledger</a>
+        </section>
+
+        <!-- Timeline -->
+        <section class="card col g8">
+          <div class="wrap between g8"><h2 class="h2">Timeline</h2><span class="sub">Latest 50</span></div>
+          <ul class="timeline" id="timeline"><li><span class="ts">—</span><span class="sub">Loading...</span></li></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- Power-On Confirmation Dialog (run-approved checkbox is NEVER checked by default) -->
+<dialog id="power-dialog" class="po-dialog" aria-labelledby="po-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h1" id="po-title">Power On</h2>
+      <span class="pill bg-yellow">Single-Click Boot</span>
+    </div>
+
+    <div class="col g8">
+      <span class="lab">Instance Type</span>
+      <div class="po-acc-grid">
+        <button type="button" class="po-acc-btn active" id="po-acc-g4" data-acc="G4" aria-pressed="true">
+          <span class="po-acc-name">G4</span>
+          <span class="small strong">RTX PRO 6000 · 96GB</span>
+          <span class="small" id="po-g4-rate">~10.05 <span class="est">EST</span> CCU/hr · Primary Render</span>
+        </button>
+        <button type="button" class="po-acc-btn" id="po-acc-cpu" data-acc="CPU" aria-pressed="false">
+          <span class="po-acc-name">CPU</span>
+          <span class="small strong">Dry-Run / Verify</span>
+          <span class="small" id="po-cpu-rate">Typically 0 CCU · ~0.08 <span class="est">EST</span>/hr</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="po-fields">
+      <div class="col g4">
+        <label class="lab" for="po-name">Session Name</label>
+        <input id="po-name" class="po-input text-mode" type="text" value="" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="col g4">
+        <label class="lab" for="po-min">Max Runtime (min)</label>
+        <input id="po-min" class="po-input" type="number" min="1" max="720" step="1" value="90">
+      </div>
+    </div>
+
+    <div class="col g8">
+      <div class="po-presets">
+        <button type="button" class="btn po-preset-btn" data-po-preset="30">30</button>
+        <button type="button" class="btn po-preset-btn" data-po-preset="60">60</button>
+        <button type="button" class="btn po-preset-btn active" data-po-preset="90">90</button>
+        <button type="button" class="btn po-preset-btn" data-po-preset="120">120</button>
+      </div>
+      <span class="small sub" id="po-est-hint">Auto-shutdown at deadline · 90m max ~15.08 <span class="est">EST</span> CCU (direct boot does not require a CCU cap)</span>
+    </div>
+
+    <div class="flat po-checks">
+      <label class="po-check" for="po-dog">
+        <input id="po-dog" type="checkbox" checked>
+        <span class="small" id="po-dog-desc"><span class="strong">Remote Watchdog</span>: Direct boot aligns idle timeout with max runtime (<b>90 min</b>, no early 20m idle cut); 15m disconnect release and total cap remain active.</span>
+      </label>
+      <label class="po-check" for="po-run">
+        <input id="po-run" type="checkbox">
+        <span class="small" id="po-run-desc"><span class="strong">Run approved tasks after boot</span> (off by default: direct boot allocates GPU without binding tasks)</span>
+      </label>
+      <div id="po-run-detail" class="flat small" hidden></div>
+      <label class="po-check" for="po-warm">
+        <input id="po-warm" type="checkbox">
+        <span class="small" id="po-warm-desc"><span class="strong">Preload models &amp; start ComfyUI on boot</span> (~<span class="num">6</span><span class="est">EST</span> min)</span>
+      </label>
+      <div id="po-buffer-hint" class="flat small bg-yellow-soft" hidden></div>
+    </div>
+
+    <div class="col g4" id="po-preflight-box">
+      <div class="kv"><span>Pre-Boot Balance (Fresh)</span><span id="po-pre-bal">Checking...</span></div>
+      <div class="kv"><span>Active Account Instances</span><span id="po-pre-sess">Verifying...</span></div>
+      <div class="flat bg-red-soft small col g4" id="po-pre-err" hidden></div>
+    </div>
+
+    <div class="col g8" id="po-live-status" hidden></div>
+
+    <div class="po-actions">
+      <button type="button" class="btn-big bg-green po-submit" id="po-submit">Confirm Boot</button>
+      <button type="button" class="btn-big po-cancel" id="po-cancel">Cancel</button>
+    </div>
+    <span class="small sub">Failed allocations clean up any stray instance before retrying (up to 3 attempts), and timeouts audit for late orphans. Rebooting right after shutdown may take a moment.</span>
+  </div>
+</dialog>
+
+<!-- Late Orphan Single-Endpoint Unassign Dialog -->
+<dialog id="orphan-dialog" class="po-dialog po-confirm" aria-labelledby="orp-title">
+  <div class="po-body">
+    <div class="wrap between g8">
+      <h2 class="h2 xl" id="orp-title">Unassign This Orphan Only</h2>
+      <span class="pill bg-red">Targeted Cleanup</span>
+    </div>
+    <div class="small">Verified as an <b>unnamed late-allocated orphan spawned during this boot</b>. Confirming will unassign only this unique endpoint and never touch other sessions on your account.</div>
+    <div class="flat bg-red-soft col g4" id="orp-target-info"></div>
+    <div class="flat bg-red-soft mono" id="orp-error" hidden></div>
+    <div class="wrap g10 between">
+      <button type="button" class="btn" id="orp-cancel-btn" autofocus>Cancel</button>
+      <button type="button" class="btn bg-red" id="orp-confirm-btn">Unassign This Endpoint</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/power.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = FG, $ = T.$, esc = T.esc;
+  var state = { health: null, env: null, usage: null, sessions: null, ledger: null, tasks: null, tasksSummary: null };
+  var sessionsReceivedAtMs = Date.now();
+  var loadErrors = {};
+
+  function showBannerError(label, msg) {
+    T.setText('#refresh-error-label', label || 'Operation failed:');
+    T.setText('#refresh-error-text', msg || '');
+    $('#refresh-error').hidden = false;
+  }
+
+  var P = FGPower.create({
+    getInitialUsage: function () { return state.usage; },
+    getInitialSessions: function () { return state.sessions; },
+    onPreflightUsage: function (u) { state.usage = u; renderUsage(); },
+    onPreflightSessions: function (s) { state.sessions = s; sessionsReceivedAtMs = Date.now(); renderSessions(); },
+    onSessionsChanged: function () {
+      T.api('/api/sessions').then(function (s) {
+        state.sessions = s;
+        sessionsReceivedAtMs = Date.now();
+        renderSessions();
+      }, function () {});
+      loadTimeline();
+    },
+    onLedgerUpdated: function () {
+      T.api('/api/usage').then(function (u) { state.usage = u; renderUsage(); }, function () {});
+      T.api('/api/ledger').then(function (l) { state.ledger = l; renderLedger(); }, function () {});
+      loadTimeline();
+      loadTasks();
+    },
+    onPowerStateRender: function () {
+      renderUsage();
+      renderSessions();
+    },
+    onActionError: function (msg) {
+      showBannerError('GPU action failed:', msg);
+    }
+  });
+
+  function showLoadErrors() {
+    var keys = Object.keys(loadErrors);
+    var box = $('#load-error');
+    if (!keys.length) { box.hidden = true; return; }
+    box.innerHTML = '<span class="strong">Failed to load endpoints:</span>' + keys.map(function (k) {
+      return '<span class="mono">' + esc(k) + ' -> ' + esc(loadErrors[k]) + '</span>';
+    }).join('');
+    box.hidden = false;
+  }
+  function track(name, p) {
+    return p.then(function (d) { delete loadErrors[name]; showLoadErrors(); return d; },
+      function (e) { loadErrors[name] = e.message || String(e); showLoadErrors(); throw e; });
+  }
+
+  // ---------------- Runtime
+  function renderEnv(err) {
+    var html = T.envHTML(state.env, state.health, err);
+    T.setHTML('#env-nav', html);
+    T.setHTML('#env-main', html);
+    var host = state.env ? 'Host ' + (state.env.host || 'local') + (state.env.colab && state.env.colab.available ? ' · CLI Ready' : ' · CLI Offline') : (err ? 'Runtime unavailable' : 'Runtime loading...');
+    T.setText('#m-host', host);
+  }
+  function renderMode() {
+    var html = T.modePill(state.health);
+    T.setHTML('#mode-pill', html);
+    T.setHTML('#m-mode', html);
+  }
+
+  // ---------------- Balance Card
+  function renderUsage() {
+    var u = state.usage;
+    if (!u) return;
+    var measured = u.measured_at;
+    T.setText('#bal-when', 'Balance · ' + (measured ? T.relTime(measured, 'measured') : 'Not yet measured'));
+    $('#bal-when').title = measured ? 'Measured at ' + T.fullTime(measured) : '';
+    T.setText('#bal-num', T.num(u.balance_ccu));
+
+    // Estimated G4 runtime hours derived from reference burn rate; always marked EST
+    var g4Rate = P.getRate('G4');
+    if (u.balance_ccu !== null && u.balance_ccu !== undefined && !isNaN(Number(u.balance_ccu)) && g4Rate > 0) {
+      var hrs = Number(u.balance_ccu) / g4Rate;
+      T.setHTML('#bal-est-hours',
+        '~<span class="num">' + esc(T.num(hrs, 1)) + '</span>' + T.estTag() + ' hrs on G4 (at <span class="num">' + esc(T.num(g4Rate)) + '</span>' + T.estTag() + ' CCU/hr)');
+    } else {
+      T.setHTML('#bal-est-hours', '');
+    }
+
+    var rr = u.reported_rate_ccu_per_hour;
+    var rateTxt = (rr === null || rr === undefined)
+      ? 'Measured rate: — (no Usage rate reported)'
+      : 'Measured rate ' + T.num(rr) + ' CCU/hr (Usage rate)';
+    if (u.assignments !== null && u.assignments !== undefined) rateTxt += ' · Active assignments ' + u.assignments;
+    T.setText('#bal-rate', rateTxt);
+    T.setText('#bal-src', 'Source: ' + (u.source || 'unknown') + (measured ? ' · ' + T.fullTime(measured) : ''));
+    var flags = '';
+    if (u.source === 'mock') flags += '<span class="mock-flag" title="source=mock, simulated balance">DEMO DATA</span>';
+    if (u.stale) flags += '<span class="pill bg-white" title="Marked stale by backend">May be stale — Check Balance</span>';
+    T.setHTML('#bal-flags', flags);
+  }
+
+  function shorten(s, n) { s = s ? String(s) : T.DASH; return s.length > n ? s.slice(0, n) + '…' : s; }
+
+  // ---------------- Monthly Usage & Latest Ledger
+  function renderLedger() {
+    var L = state.ledger;
+    if (!L) return;
+    var used = L.month_total_ccu;
+    var quota = (L.monthly_quota_ccu === null || L.monthly_quota_ccu === undefined) ? null : L.monthly_quota_ccu;
+    T.setText('#mon-num', (used === null || used === undefined) ? T.DASH : T.num(used, 1));
+    T.setText('#mon-quota', quota === null ? T.DASH : T.int(quota));
+    var pct = (used !== null && used !== undefined && quota) ? Math.max(0, Math.min(100, used / quota * 100)) : 0;
+    $('#mon-bar').style.width = pct.toFixed(1) + '%';
+    T.setText('#mon-src', (used === null || used === undefined) ? 'No measured runs recorded this month' : 'Source: ledger month_total_ccu (measured only)');
+    $('#mon-src').title = (L.month_total_basis ? 'Basis: ' + L.month_total_basis : '') + (L.monthly_quota_source ? '\nAllowance source: ' + L.monthly_quota_source : '');
+
+    var es = (L.entries || []).slice().sort(T.byNewest);
+    var e = es[0];
+    if (!e) { T.setHTML('#last-entry', '<span class="sub">No ledger entries yet</span>'); return; }
+    T.setHTML('#last-entry',
+      '<div class="kv"><span>' + esc(e.project || 'Untitled') + ' · ' + esc(e.date || T.DASH) + '</span><span class="num">' + T.numEst(e.ccu, e.ccu_is_estimate) + (e.ccu === null || e.ccu === undefined ? '' : ' CCU') + '</span></div>' +
+      '<div class="kv"><span>Usable Clips</span><span class="num">' + (e.usable_clips === null || e.usable_clips === undefined ? T.DASH : esc(e.usable_clips) + ' clips') + '</span></div>' +
+      '<div class="kv"><span class="strong">Effective Unit Cost</span><span class="num">' + (e.unit_ccu_per_clip === null || e.unit_ccu_per_clip === undefined ? T.DASH : T.numEst(e.unit_ccu_per_clip, e.ccu_is_estimate) + ' CCU/clip') + '</span></div>' +
+      '<span class="small" title="' + esc(e.source || '') + '">Source: ' + esc(shorten(e.source, 60)) + '</span>');
+  }
+
+  // ---------------- Sessions / GPU Status
+  function rateHTML(rate, isEst) {
+    if (rate === null || rate === undefined) return T.DASH;
+    return T.numEst(rate, !!isEst);
+  }
+
+  var primaryStopTarget = null;
+
+  function renderSessions() {
+    var S = state.sessions;
+    if (!S) return;
+    var m = $('#machine');
+    var btnPower = $('#btn-power');
+    var btnCpu = $('#btn-cpu');
+    primaryStopTarget = null;
+
+    if (S.error || !Array.isArray(S.sessions)) {
+      m.className = 'card machine bg-red';
+      T.setText('#m-title', 'Sessions Unreachable');
+      T.setText('#m-rate', 'Rate Unknown');
+      T.setHTML('#m-detail', '<span class="strong">Failed to query sessions:</span> <span class="mono">' + esc(S.error || 'No session list returned') + '</span><br><span class="small">Status is unknown — this does not mean all GPUs are off.</span>');
+      T.setText('#m-measured', 'Last poll ' + T.fullTime(S.measured_at));
+      T.setHTML('#rate-num', T.DASH);
+      T.setText('#rate-sub', 'Session status unknown');
+      T.setText('#count-num', '? / ?');
+      T.setText('#count-sub', 'Query failed');
+      $('#card-count').className = 'card tight';
+      $('#orphan-banner').hidden = true;
+      btnPower.textContent = 'Power On';
+      btnPower.className = 'btn-big bg-green';
+      btnPower.disabled = false;
+      btnCpu.hidden = false;
+      T.setText('#sess-measured', 'Last poll ' + T.clock(S.measured_at));
+      T.setHTML('#sess-list', '<div class="empty">Session query failed: ' + esc(S.error || 'No session list returned') + '</div>');
+      return;
+    }
+
+    var list = S.sessions;
+    var panelList = list.filter(T.isPanelManaged);
+    var panelOrphans = list.filter(T.isPanelOrphan);
+    var externals = list.filter(T.isExternal);
+    var unknowns = list.filter(function (s) { return T.sessOwner(s) === 'unknown'; });
+    var nonPanelCount = list.length - panelList.length;
+
+    var rate = S.rate_ccu_per_hour, rEst = S.rate_is_estimate;
+    var ps = P.getState();
+    var activePo = ps.active_power_on && ps.active_power_on.status === 'running' ? ps.active_power_on : null;
+
+    T.setHTML('#rate-num', rateHTML(rate, rEst));
+    var src = S.rate_source || 'No rate source provided';
+    var srcHTML = src.length > 36
+      ? '<details><summary>' + (rEst ? 'Estimate Basis' : 'Rate Source') + '</summary><span class="sub">' + esc(src) + '</span></details>'
+      : esc(src);
+    T.setHTML('#rate-sub', S.running ? srcHTML : 'No GPU running' + (S.rate_source ? ' · ' + srcHTML : ''));
+
+    T.setText('#count-num', list.length + ' / ' + nonPanelCount);
+    var countDesc = !list.length
+      ? 'No active instances'
+      : (panelOrphans.length
+        ? panelOrphans.length + ' late orphan(s) — unassign promptly'
+        : (nonPanelCount ? nonPanelCount + ' external/unknown instance(s) (alert only)' : 'All managed by FrameGrid'));
+    T.setText('#count-sub', countDesc);
+    $('#card-count').className = 'card tight' + (panelOrphans.length ? ' bg-red-soft' : (nonPanelCount ? ' bg-pink-soft' : ''));
+
+    if (panelList.length > 0) {
+      var s = panelList[0];
+      primaryStopTarget = T.canStop(s) ? s.name : null;
+      var stopping = primaryStopTarget && P.isStoppingSession(primaryStopTarget);
+      m.className = 'card machine bg-yellow';
+      T.setText('#m-title', stopping ? 'Verifying Shutdown...' : 'GPU Online');
+      T.setHTML('#m-rate', rateHTML(rate, rEst) + ' CCU/hr');
+      T.setHTML('#m-detail',
+        '<div class="wrap g8"><span class="strong num">' + esc(T.sessName(s)) + '</span>' +
+          (s.recovered ? '<span class="pill bg-blue-soft">Recovered</span>' : '') +
+          '<span>· ' + esc(T.sessMeta(s)) + ' · Up <span class="num" data-since="' + esc(s.first_seen || '') + '">' + T.since(s.first_seen) + '</span></span>' +
+          (panelList.length > 1 ? '<span class="tag">' + panelList.length + ' managed</span>' : '') +
+        '</div>' +
+        '<div class="small">' + P.sessionProtectionHTML(s, sessionsReceivedAtMs) + '</div>');
+      btnPower.textContent = stopping ? 'Stopping...' : 'Stop GPU';
+      btnPower.className = 'btn-big bg-red';
+      btnPower.disabled = !!stopping || !primaryStopTarget;
+      btnCpu.hidden = true;
+    } else if (panelOrphans.length > 0) {
+      var orp = panelOrphans[0];
+      m.className = 'card machine bg-red';
+      T.setText('#m-title', 'Late Orphan Detected');
+      T.setHTML('#m-rate', rateHTML(rate, rEst) + ' CCU/hr');
+      T.setHTML('#m-detail',
+        'Detected <b>' + panelOrphans.length + '</b> unnamed orphan instance(s) from this boot (endpoint ' + esc(T.tail6(orp.endpoint)) + ') still billing! Click "Unassign Only This" in the session list below.');
+      btnPower.textContent = 'Power On';
+      btnPower.className = 'btn-big bg-green';
+      btnPower.disabled = !!activePo;
+      btnCpu.hidden = false;
+      btnCpu.disabled = !!activePo;
+    } else if (activePo) {
+      m.className = 'card machine bg-yellow';
+      T.setText('#m-title', 'Booting GPU...');
+      T.setHTML('#m-rate', (rate ? rateHTML(rate, rEst) : '0') + ' CCU/hr');
+      T.setText('#m-detail', (activePo.message || 'Allocating remote runtime and initializing environment — see boot progress card above.'));
+      btnPower.textContent = 'Boot Status';
+      btnPower.className = 'btn-big bg-white';
+      btnPower.disabled = false;
+      btnCpu.hidden = true;
+    } else if (S.running) {
+      m.className = 'card machine bg-blue';
+      T.setText('#m-title', 'No Managed GPU Running');
+      T.setHTML('#m-rate', rateHTML(rate, rEst) + ' CCU/hr');
+      T.setText('#m-detail', nonPanelCount + ' external or unrecognized instance(s) detected on this account (read-only alert, never terminated). Click Power On to launch a managed instance.');
+      btnPower.textContent = 'Power On';
+      btnPower.className = 'btn-big bg-green';
+      btnPower.disabled = false;
+      btnCpu.hidden = false;
+      btnCpu.disabled = false;
+    } else {
+      m.className = 'card machine bg-blue';
+      T.setText('#m-title', 'GPU Offline');
+      T.setHTML('#m-rate', (rate ? rateHTML(rate, rEst) : '0') + ' CCU/hr');
+      var recSh = ps.recent_shutdown;
+      var lastSummary = '';
+      if (recSh && recSh.overall_status === 'completed' && recSh.steps && recSh.steps.step3_usage_ledger && recSh.steps.step3_usage_ledger.status === 'done') {
+        var s3 = recSh.steps.step3_usage_ledger;
+        lastSummary = 'Last run: ' + esc(recSh.session_name || T.tail6(recSh.endpoint)) + ' · stopped ' + esc(T.clock(recSh.completed_at)) + ' · zero-verified · ' +
+          (s3.ccu_is_estimate ? 'used ' + T.numEst(s3.delta_ccu, true) + ' CCU' : 'measured ' + esc(T.num(s3.delta_ccu)) + ' CCU');
+      }
+      T.setHTML('#m-detail', 'Direct boot allocates an instance without binding tasks and shuts down automatically at the runtime cap.' + (lastSummary ? '<br><span class="small">' + lastSummary + '</span>' : ''));
+      btnPower.textContent = 'Power On';
+      btnPower.className = 'btn-big bg-green';
+      btnPower.disabled = false;
+      btnCpu.hidden = false;
+      btnCpu.disabled = false;
+    }
+
+    T.setText('#m-measured', 'Checked ' + T.relTime(S.measured_at, '') + ' (' + T.fullTime(S.measured_at) + ')' +
+      (S.running_basis ? ' · Basis: ' + S.running_basis : ''));
+
+    // Orphan / External / Unknown Banner
+    var ob = $('#orphan-banner');
+    if (panelOrphans.length) {
+      ob.className = 'banner bg-red-soft';
+      ob.innerHTML = '<span class="h3">Managed Late Orphan · ' + panelOrphans.length + ' (Still Billing)</span>' +
+        '<span>Spawned during this boot without a local session name (' + panelOrphans.map(function (o) { return esc(o.accelerator || '?') + ' · ' + esc(T.tail6(o.endpoint)); }).join('; ') + ').</span>' +
+        '<button type="button" class="btn bg-red btn-sm" data-unassign-orphan="' + esc(panelOrphans[0].endpoint) + '">Unassign Only This</button>';
+      ob.hidden = false;
+    } else if (externals.length || unknowns.length) {
+      ob.className = 'banner ' + (unknowns.length ? 'bg-pink-soft' : 'bg-blue-soft');
+      var parts = [];
+      if (externals.length) {
+        parts.push('External project: ' + externals.length + ' (' + externals.map(function (o) { return esc(T.sessName(o)) + ' · ' + esc(T.tail6(o.endpoint)); }).join('; ') + ')');
+      }
+      if (unknowns.length) {
+        parts.push('Unknown [?]: ' + unknowns.length + ' (' + unknowns.map(function (o) { return esc(o.accelerator || '?') + ' · ' + esc(T.tail6(o.endpoint)); }).join('; ') + ')');
+      }
+      ob.innerHTML = '<span class="h3">Non-Managed Instances · ' + (externals.length + unknowns.length) + '</span>' +
+        '<span>' + parts.join('; ') + '.</span>' +
+        '<span>' + (S.orphan_hint ? esc(S.orphan_hint) : 'May belong to another project or workstation — <b>alert only, never unassigned automatically</b>.') + '</span>';
+      ob.hidden = false;
+    } else {
+      ob.hidden = true;
+    }
+
+    // Session List
+    T.setText('#sess-measured', 'Last checked ' + T.clock(S.measured_at));
+    if (!list.length) {
+      T.setHTML('#sess-list', '<div class="empty">No active sessions</div>');
+    } else {
+      T.setHTML('#sess-list', list.map(function (s) {
+        var owner = T.sessOwner(s);
+        var rowBg = owner === 'panel_orphan' ? 'bg-red-soft'
+          : (owner === 'external' ? 'bg-blue-soft'
+          : (owner === 'unknown' ? 'bg-pink-soft' : 'bg-yellow-soft'));
+        return '<div class="flat item ' + rowBg + '">' +
+          '<div class="col grow g4">' +
+            '<div class="wrap g8"><span class="num">' + esc(T.sessName(s)) + '</span>' + P.sessionBadgesHTML(s) + '</div>' +
+            '<span class="sub">' + esc(T.sessMeta(s)) +
+              ' · First seen ' + esc(T.clock(s.first_seen)) + ' · Up <span data-since="' + esc(s.first_seen || '') + '">' + esc(T.since(s.first_seen)) + '</span></span>' +
+            '<span class="small">' + P.sessionProtectionHTML(s, sessionsReceivedAtMs) + '</span>' +
+          '</div>' +
+          '<div>' + P.sessionActionHTML(s) + '</div>' +
+        '</div>';
+      }).join(''));
+    }
+  }
+
+  // Primary card Power On / Stop buttons
+  $('#btn-power').addEventListener('click', function () {
+    if (primaryStopTarget) {
+      P.triggerStopSession(primaryStopTarget, $('#btn-power'));
+    } else {
+      P.openPowerDialog('G4');
+    }
+  });
+  $('#btn-cpu').addEventListener('click', function () {
+    P.openPowerDialog('CPU');
+  });
+
+  // ---------------- Timeline
+  function renderTimeline(data) {
+    var ev = (data && data.events) || [];
+    if (!ev.length) { T.setHTML('#timeline', '<li><span class="ts">—</span><span class="sub">No events yet</span></li>'); return; }
+    T.setHTML('#timeline', ev.map(function (e) {
+      return '<li><span class="ts" title="' + esc(T.fullTime(e.ts)) + '">' + esc(T.clock(e.ts)) + '</span>' +
+        '<span><span class="tag">' + esc(e.kind || 'event') + '</span> ' + esc(e.text || '') + '</span></li>';
+    }).join(''));
+  }
+  function loadTimeline() {
+    return track('/api/timeline', T.api('/api/timeline?limit=50')).then(renderTimeline, function (e) {
+      T.setHTML('#timeline', '<li><span class="ts">—</span><span class="mono">' + esc(e.message) + '</span></li>');
+    });
+  }
+
+  // ---------------- Refresh Balance
+  var btn = $('#btn-refresh');
+  btn.addEventListener('click', function () {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.classList.add('busy');
+    btn.innerHTML = '<span class="spin" aria-hidden="true"></span>Checking...';
+    $('#refresh-error').hidden = true;
+    T.api('/api/usage/refresh', { method: 'POST' }).then(function (u) {
+      state.usage = u; renderUsage(); loadTimeline();
+    }, function (e) {
+      showBannerError('Balance check failed:', e.message || String(e));
+    }).then(function () {
+      btn.disabled = false;
+      btn.classList.remove('busy');
+      btn.textContent = 'Check Balance';
+    });
+  });
+  $('#refresh-error-close').addEventListener('click', function () { $('#refresh-error').hidden = true; });
+
+  function taskStatusMeta(st) {
+    var map = {
+      draft: { label: 'Draft', cls: 'bg-white' },
+      self_check_failed: { label: 'Check Failed', cls: 'bg-red-soft' },
+      pending_approval: { label: 'Needs Approval', cls: 'bg-pink-soft' },
+      approved: { label: 'Approved · Queued', cls: 'bg-yellow' },
+      queued: { label: 'Queued', cls: 'bg-yellow' },
+      running: { label: 'Running', cls: 'bg-yellow' },
+      paused: { label: 'Paused', cls: 'bg-blue-soft' },
+      interrupted: { label: 'Interrupted · Resumable', cls: 'bg-red-soft' },
+      completed: { label: 'Completed', cls: 'bg-green' },
+      aborted: { label: 'Aborted', cls: 'bg-red-soft' },
+      failed: { label: 'Failed', cls: 'bg-red-soft' }
+    };
+    return map[st] || { label: st || 'Unknown', cls: 'bg-white' };
+  }
+
+  function renderTasksQueue() {
+    var data = state.tasks;
+    var summary = state.tasksSummary || (data && data.summary) || null;
+    var list = Array.isArray(data) ? data : ((data && Array.isArray(data.tasks)) ? data.tasks : []);
+
+    var counts = {
+      needs_check: 0,
+      pending_approval: 0,
+      approved: 0,
+      running: 0,
+      finished: 0,
+      total: list.length
+    };
+    if (summary && typeof summary === 'object') {
+      counts.needs_check = Number(summary.needs_check || ((Number(summary.draft || 0) + Number(summary.self_check_failed || 0))));
+      counts.pending_approval = Number(summary.pending_approval || 0);
+      counts.approved = Number(summary.approved || summary.queued || 0);
+      counts.running = Number(summary.running || 0);
+      counts.finished = Number(summary.finished || (Number(summary.completed || 0) + Number(summary.aborted || 0) + Number(summary.failed || 0)));
+      if (summary.total !== undefined) counts.total = Number(summary.total);
+    } else {
+      list.forEach(function (t) {
+        var st = t.status || 'draft';
+        if (st === 'draft' || st === 'self_check_failed') counts.needs_check++;
+        else if (st === 'pending_approval') counts.pending_approval++;
+        else if (st === 'approved' || st === 'queued' || st === 'paused' || st === 'interrupted') counts.approved++;
+        else if (st === 'running') counts.running++;
+        else counts.finished++;
+      });
+    }
+
+    T.setText('#ov-tasks-pill', counts.total + ' total');
+    var sumBadges = [];
+    if (counts.running) sumBadges.push('<span class="pill bg-yellow">Running ' + counts.running + '</span>');
+    if (counts.approved) sumBadges.push('<span class="pill bg-green-soft">Approved ' + counts.approved + '</span>');
+    if (counts.pending_approval) sumBadges.push('<span class="pill bg-pink-soft">Pending ' + counts.pending_approval + '</span>');
+    if (counts.needs_check) sumBadges.push('<span class="pill bg-white">Draft ' + counts.needs_check + '</span>');
+    if (counts.finished) sumBadges.push('<span class="tag">Finished ' + counts.finished + '</span>');
+    T.setHTML('#ov-tasks-summary', sumBadges.length ? sumBadges.join('') : '<span class="sub small">No queued or running tasks</span>');
+
+    var activeItems = list.filter(function (t) {
+      var st = t && t.status;
+      return st !== 'completed' && st !== 'aborted' && st !== 'failed';
+    });
+    var showItems = (activeItems.length ? activeItems : list).slice(0, 5);
+    if (!showItems.length) {
+      T.setHTML('#ov-tasks-list',
+        '<div class="empty col g8"><span>No tasks yet. Import a project config or start from a standard template.</span>' +
+        '<div><a class="btn btn-sm bg-pink" href="/tasks#create" data-page="tasks">Create Task</a></div></div>');
+      T.fixLinks();
+      return;
+    }
+
+    T.setHTML('#ov-tasks-list', showItems.map(function (t) {
+      var meta = taskStatusMeta(t.status);
+      var rowBg = t.status === 'running' ? 'bg-yellow-soft'
+        : (t.status === 'approved' ? 'bg-green-soft'
+        : (t.status === 'pending_approval' ? 'bg-pink-soft'
+        : (t.status === 'self_check_failed' || t.status === 'failed' || t.status === 'interrupted' ? 'bg-red-soft' : 'bg-white')));
+      var shotsCnt = (t.estimate && t.estimate.shot_count) || t.selected_shot_count || t.shot_count || (Array.isArray(t.shots) ? t.shots.length : null);
+      var estCcu = (t.estimate && t.estimate.est_ccu !== undefined && t.estimate.est_ccu !== null)
+        ? t.estimate.est_ccu
+        : ((t.est_ccu !== undefined && t.est_ccu !== null) ? t.est_ccu : (t.estimates && t.estimates.est_ccu));
+      var capTxt = (t.approval && t.approval.ccu_cap) ? ' · Cap ' + esc(T.num(t.approval.ccu_cap)) + ' CCU' : '';
+      var estTxt = (estCcu !== undefined && estCcu !== null) ? ' · Est ' + T.numEst(estCcu, true) + ' CCU' : '';
+      var canRunView = (t.status === 'running' || t.status === 'approved' || t.status === 'paused' || t.status === 'interrupted' || t.status === 'completed' || t.status === 'aborted' || t.status === 'failed');
+      var primaryHref = canRunView ? T.taskUrl(t.id, 'run') : T.taskUrl(t.id, 'edit');
+      var primaryPage = canRunView ? 'task_run' : 'task_edit';
+      var primaryLabel = t.status === 'running' ? 'Live Progress'
+        : (t.status === 'approved' ? 'Run Task'
+        : (t.status === 'pending_approval' ? 'Approve' : 'Edit & Check'));
+      return '<div class="flat item ' + rowBg + '">' +
+        '<div class="col grow g4">' +
+          '<div class="wrap g8"><span class="strong">' + esc(t.title || ('Task ' + t.id)) + '</span><span class="pill ' + meta.cls + '">' + esc(meta.label) + '</span></div>' +
+          '<span class="sub small">' + esc(t.profile || 'speed') + ' profile' + (shotsCnt ? ' · ' + esc(shotsCnt) + ' shots' : '') + estTxt + capTxt + '</span>' +
+        '</div>' +
+        '<div class="wrap g8">' +
+          (canRunView ? '<a class="btn btn-sm" href="' + esc(T.taskUrl(t.id, 'edit')) + '" data-page="task_edit" data-task-id="' + esc(t.id) + '">Edit</a>' : '') +
+          '<a class="btn btn-sm ' + (t.status === 'approved' ? 'bg-green' : (t.status === 'running' ? 'bg-yellow' : '')) + '" href="' + esc(primaryHref) + '" data-page="' + primaryPage + '" data-task-id="' + esc(t.id) + '">' + esc(primaryLabel) + '</a>' +
+        '</div>' +
+      '</div>';
+    }).join(''));
+    T.fixLinks();
+  }
+
+  function loadTasks() {
+    return T.api('/api/tasks').then(function (d) {
+      delete loadErrors['/api/tasks']; showLoadErrors();
+      state.tasks = d;
+      if (d && d.summary) state.tasksSummary = d.summary;
+      renderTasksQueue();
+    }, function (e) {
+      if (T.isStub) {
+        T.setText('#ov-tasks-pill', 'Stub Empty');
+        T.setHTML('#ov-tasks-list', '<div class="empty">No stub task fixtures configured; view tasks with a live or mock backend.</div>');
+        return;
+      }
+      loadErrors['/api/tasks'] = e.message || String(e); showLoadErrors();
+      T.setText('#ov-tasks-pill', 'Error');
+      T.setHTML('#ov-tasks-list', '<div class="empty">Failed to load task queue — see error banner above.</div>');
+    });
+  }
+
+  // ---------------- Initial Load
+  track('/api/health', T.api('/api/health')).then(function (h) { state.health = h; renderMode(); renderEnv(); }, function () {});
+  track('/api/env', T.api('/api/env')).then(function (e) { state.env = e; renderEnv(); }, function (e) { renderEnv(e); });
+  track('/api/usage', T.api('/api/usage')).then(function (u) { state.usage = u; renderUsage(); }, function () { T.setText('#bal-when', 'Balance · Unavailable'); });
+  track('/api/sessions', T.api('/api/sessions')).then(function (s) {
+    state.sessions = s;
+    sessionsReceivedAtMs = Date.now();
+    renderSessions();
+  }, function (e) {
+    if (e.body && typeof e.body === 'object' && 'sessions' in e.body) {
+      state.sessions = e.body;
+      sessionsReceivedAtMs = Date.now();
+      renderSessions();
+      return;
+    }
+    T.setText('#m-title', 'Sessions Unavailable'); T.setHTML('#sess-list', '<div class="empty">Failed to load sessions — see error banner above.</div>');
+  });
+  track('/api/ledger', T.api('/api/ledger')).then(function (l) { state.ledger = l; renderLedger(); }, function () {
+    T.setHTML('#last-entry', '<span class="sub">Ledger unavailable — see error banner above.</span>');
+  });
+  P.loadPowerState();
+  loadTimeline();
+  loadTasks();
+
+  // ---------------- Live SSE Stream
+  var lastSig = null;
+  var lastTasksSig = null;
+  T.subscribe(function (p) {
+    if (p.power) { P.applyPowerPayload(p.power); }
+    if (p.usage) { state.usage = p.usage; renderUsage(); }
+    if (p.tasks_summary) {
+      state.tasksSummary = p.tasks_summary;
+      if (Array.isArray(p.tasks_summary.items)) {
+        state.tasks = { tasks: p.tasks_summary.items, summary: p.tasks_summary };
+      }
+      renderTasksQueue();
+      var tSig = JSON.stringify(p.tasks_summary);
+      if (lastTasksSig !== null && tSig !== lastTasksSig && !Array.isArray(p.tasks_summary.items)) {
+        loadTasks();
+      }
+      lastTasksSig = tSig;
+    }
+    if (p.sessions) {
+      state.sessions = p.sessions;
+      sessionsReceivedAtMs = Date.now();
+      renderSessions();
+      var sig = JSON.stringify((p.sessions.sessions || []).map(function (s) { return [s.name, s.endpoint, s.owner || s.orphan]; }));
+      if (lastSig !== null && sig !== lastSig) loadTimeline();
+      lastSig = sig;
+    }
+  });
+
+  // Refresh relative timestamps and uptimes every 30s
+  setInterval(function () {
+    renderUsage();
+    document.querySelectorAll('[data-since]').forEach(function (el) {
+      var iso = el.getAttribute('data-since'); if (iso) el.textContent = T.since(iso);
+    });
+  }, 30000);
+  setInterval(loadTimeline, 60000);
+  setInterval(loadTasks, 60000);
+})();
+</script>
+</body>
+</html>

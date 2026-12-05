@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameGrid Studio · Run &amp; QC</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="shell">
+  <nav class="side-nav" aria-label="Main Navigation">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub">GPU · Canvas · Render</span></div>
+    </div>
+    <div class="nav-list">
+      <a class="nav-item" href="/" data-page="overview"><span class="nav-long">Overview</span><span class="nav-short">Home</span></a>
+      <a class="nav-item" href="/canvas" data-page="canvas"><span class="nav-long">2D Canvas</span><span class="nav-short">Canvas</span></a>
+      <a class="nav-item active" href="/tasks" data-page="tasks" aria-current="page"><span class="nav-long">Task Queue</span><span class="nav-short">Tasks</span></a>
+      <a class="nav-item" href="/review" data-page="review"><span class="nav-long">Review &amp; QC</span><span class="nav-short">Review</span></a>
+      <a class="nav-item" href="/assets" data-page="assets"><span class="nav-long">Assets &amp; Drive</span><span class="nav-short">Assets</span></a>
+      <a class="nav-item" href="/ledger" data-page="ledger"><span class="nav-long">Compute &amp; Ledger</span><span class="nav-short">Ledger</span></a>
+    </div>
+    <div class="flat col nav-env" id="env-nav"><span class="lab">Runtime</span><span>Loading...</span></div>
+  </nav>
+
+  <header class="mobile-head">
+    <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub" id="m-host">Runtime loading...</span></div>
+    <div class="m-head-right">
+      <a class="btn btn-sm bg-white" href="/m" data-page="phone_home">Mobile View</a>
+      <span id="m-mode"></span>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div class="col g4">
+        <div class="wrap g8">
+          <a class="btn btn-sm" href="/tasks" data-page="tasks">← Back to Queue</a>
+          <a class="btn btn-sm" href="/review" data-page="review">Review Hub</a>
+          <span id="tr-status-pill" class="pill bg-white">Loading</span>
+        </div>
+        <h1 class="h1" id="tr-title">Task Run &amp; QC</h1>
+      </div>
+      <div class="wrap g10">
+        <span id="mode-pill" class="only-wide"></span>
+        <button class="btn bg-pink" type="button" id="tr-btn-open-studio">Image Gen / Restyle</button>
+        <a class="btn bg-yellow" id="tr-canvas-link" href="/canvas" data-page="canvas">⇄ 2D Canvas</a>
+        <a class="btn" id="tr-edit-link" href="/tasks" data-page="task_edit">Edit Script</a>
+        <button class="btn bg-green" type="button" id="tr-btn-run" hidden>Start Run</button>
+        <button class="btn bg-yellow" type="button" id="tr-btn-resume" hidden>Resume Remaining Shots</button>
+        <button class="btn bg-yellow" type="button" id="tr-btn-pause" hidden>Pause After Shot</button>
+        <button class="btn bg-red" type="button" id="tr-btn-abort" hidden>Abort &amp; Stop</button>
+      </div>
+    </div>
+
+    <div class="takeover-banner" id="tr-takeover-banner" role="status" hidden>
+      <div class="col g4">
+        <span class="strong" id="tr-takeover-text">GPU runtime is still active</span>
+        <span class="small" id="tr-takeover-sub"></span>
+      </div>
+      <div class="wrap g8">
+        <button class="btn btn-sm bg-red" type="button" id="tr-takeover-stop-btn" hidden>Stop Runtime Now</button>
+        <a class="btn btn-sm bg-white" href="/ledger" data-page="ledger">Open Compute &amp; Ledger</a>
+      </div>
+    </div>
+
+    <div class="banner bg-red-soft" id="tr-error" role="alert" hidden>
+      <span class="mono grow" id="tr-error-text"></span>
+      <button class="btn btn-sm" type="button" id="tr-error-close">Dismiss</button>
+    </div>
+
+    <div class="banner bg-green-soft" id="tr-info" role="status" hidden>
+      <span class="grow" id="tr-info-text"></span>
+    </div>
+
+    <section class="card power-progress-card" id="power-on-card" aria-live="polite" hidden></section>
+    <section class="card stop-card" id="stop-steps-card" aria-live="polite" hidden></section>
+
+    <section class="card run-summary-strip" aria-label="Task run summary">
+      <div class="run-stat-cell">
+        <span class="lab-sm">Phase / Elapsed</span>
+        <strong id="tr-phase">-</strong>
+      </div>
+      <div class="run-stat-cell">
+        <span class="lab-sm">Shots &amp; Finalization</span>
+        <strong class="num" id="tr-shots-progress">-</strong>
+      </div>
+      <div class="run-stat-cell">
+        <span class="lab-sm">Spend &amp; Cap</span>
+        <strong class="num" id="tr-ccu-summary">-</strong>
+      </div>
+      <div class="run-stat-cell">
+        <span class="lab-sm">Bound Runtime Session</span>
+        <strong class="path-text" id="tr-session-info">-</strong>
+      </div>
+    </section>
+
+    <div class="qc-layout">
+      <div class="qc-main-col">
+        <section class="col g14" aria-labelledby="tr-shots-heading">
+          <div class="wrap between g10">
+            <h2 class="h2" id="tr-shots-heading">Shot Outputs &amp; Human QC</h2>
+            <span class="sub small" id="tr-qc-summary-hint">Each shot runs 4 automated checks; verify the 3 human checks before finalizing</span>
+          </div>
+          <div class="banner bg-yellow-soft small" id="tr-reroll-policy-hint">
+            Rerun policy: Speed rerun (speed profile) is reserved for hard defects such as glitches or anatomical distortion; use Standard rerun for all other cases. Wait for active runs or reruns to finish before finalizing or assembling delivery.
+          </div>
+          <div id="tr-shots-qc-list" class="col g16">
+            <div class="card empty">Loading shot outputs and QC records...</div>
+          </div>
+        </section>
+
+        <section class="card delivery-bar" id="tr-delivery-section" aria-labelledby="tr-deliver-heading">
+          <div class="delivery-bar-head">
+            <div class="col g4">
+              <div class="wrap g8">
+                <h2 class="h2" id="tr-deliver-heading">Assembly &amp; Delivery</h2>
+                <span class="pill bg-green" id="tr-bt709-badge" hidden>BT.709 Color Verified</span>
+              </div>
+              <span class="small" id="tr-deliver-hint">Once all target shots are finalized, assemble and export the 9:16 BT.709 delivery cut.</span>
+            </div>
+            <button class="btn-big bg-blue" type="button" id="tr-btn-deliver" disabled>Assemble &amp; Deliver</button>
+          </div>
+          <div class="banner bg-red-soft" id="tr-deliver-err" hidden></div>
+          <div id="tr-delivery-result" class="col g14" hidden></div>
+        </section>
+      </div>
+
+      <aside class="qc-aside-col" aria-label="Timeline and billing">
+        <section class="card col g12" aria-labelledby="tr-timeline-heading">
+          <div class="wrap between g8">
+            <h2 class="h2" id="tr-timeline-heading">Timeline</h2>
+            <span class="tag" id="tr-timeline-count">0 events</span>
+          </div>
+          <ul class="timeline" id="tr-timeline">
+            <li><span class="ts">--:--</span><span>Waiting for run events...</span></li>
+          </ul>
+          <details id="tr-log-details">
+            <summary>View Full Logs</summary>
+            <div class="col g8">
+              <div class="wrap between g8">
+                <span class="sub small">Live stdout and execution logs</span>
+                <label class="check-row" for="tr-log-follow">
+                  <input id="tr-log-follow" type="checkbox">
+                  <span class="small">Auto-scroll</span>
+                </label>
+              </div>
+              <pre class="log-box" id="tr-log-box">Waiting for log output...</pre>
+            </div>
+          </details>
+        </section>
+
+        <section class="card bill-card" id="tr-bill-card" aria-labelledby="tr-bill-heading">
+          <div class="wrap between g8">
+            <h2 class="h2" id="tr-bill-heading">Task Billing</h2>
+            <span class="tag" id="tr-bill-tag">Checking</span>
+          </div>
+          <div id="tr-bill-body" class="col g8">
+            <div class="empty small">Loading billing details...</div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="card col g4 only-narrow" id="env-main"><span class="lab">Runtime</span><span>Loading...</span></section>
+  </main>
+</div>
+
+<dialog id="abort-dialog" class="po-dialog po-confirm" aria-labelledby="abort-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h2" id="abort-title">Confirm Abort &amp; Stop Runtime</h2>
+      <span class="pill bg-red">High-Risk Action</span>
+    </div>
+    <p>Aborting immediately interrupts the active step, stops the bound Colab runtime session, and triggers 180-second zero-usage ledger verification. Continue?</p>
+    <div class="banner bg-red-soft" id="abort-err" hidden></div>
+    <div class="po-actions">
+      <button class="btn po-cancel" type="button" id="abort-cancel-btn" autofocus>Keep Running</button>
+      <button class="btn bg-red po-submit" type="button" id="abort-confirm-btn">Abort &amp; Stop</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="contact-sheet-dialog" class="zoom-dialog" aria-labelledby="cs-dlg-title">
+  <div class="col g12">
+    <div class="wrap between g10">
+      <h2 class="h2" id="cs-dlg-title">Cut-Point Contact Sheet (cut_points_contact_sheet.jpg)</h2>
+      <button class="btn btn-sm" type="button" id="cs-dlg-close">Close</button>
+    </div>
+    <img id="cs-dlg-img" src="" alt="Full-size cut-point contact sheet">
+  </div>
+</dialog>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/power.js"></script>
+<script src="/static/js/studio_drawer.js"></script>
+<script src="/static/js/task_qc.js"></script>
+<script src="/static/js/tasks.js"></script>
+<script>FGTasks.initRunPage();</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FrameGrid Studio · Mobile Hub</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body class="phone-body">
+<div class="phone-wide-bar">
+  <span>Compact mobile view</span>
+  <a class="btn btn-sm bg-yellow" href="/" data-page="overview">Desktop View</a>
+</div>
+
+<div class="phone-shell">
+  <header class="phone-head">
+    <div class="phone-head-title-wrap">
+      <h1 class="phone-head-title">FrameGrid Studio</h1>
+      <span class="phone-head-sub" id="ph-host">Loading runtime...</span>
+    </div>
+    <div class="phone-head-right">
+      <span id="ph-mode-pill"></span>
+      <a class="btn btn-sm bg-white" href="/" data-page="overview">Desktop</a>
+    </div>
+  </header>
+
+  <main class="phone-main">
+    <div class="banner bg-red-soft col" id="ph-load-error" role="alert" hidden></div>
+
+    <div class="banner bg-red-soft" id="ph-action-error" role="alert" hidden>
+      <span class="strong" id="ph-action-error-label">Action failed:</span>
+      <span class="mono grow" id="ph-action-error-text"></span>
+      <button type="button" class="btn btn-sm bg-white" id="ph-action-error-close">Dismiss</button>
+    </div>
+
+    <div class="banner bg-pink-soft" id="orphan-banner" role="status" hidden></div>
+
+    <div class="banner bg-red-soft between" id="idle-skip-banner" role="alert" hidden>
+      <div class="col g4 grow">
+        <span class="h3">Managed Runtime Idle Notice</span>
+        <span id="idle-skip-text"></span>
+        <span class="small sub" id="idle-skip-meta"></span>
+      </div>
+      <button type="button" class="btn bg-red" id="idle-skip-stop-btn" hidden>Stop Now</button>
+    </div>
+
+    <section class="card power-progress-card" id="power-on-card" aria-live="polite" hidden></section>
+    <section class="card stop-card" id="stop-steps-card" aria-live="polite" hidden></section>
+
+    <section class="phone-kpi-grid" aria-label="Compute overview">
+      <button type="button" class="phone-kpi-card phone-kpi-btn bg-yellow" id="ph-bal-card" title="Tap to refresh balance">
+        <span class="phone-kpi-label"><span>Balance CCU</span><span id="ph-bal-spin" class="spin" hidden aria-hidden="true"></span></span>
+        <span class="phone-kpi-num" id="ph-bal-num">—</span>
+        <span class="phone-kpi-sub" id="ph-bal-when">Tap to refresh</span>
+      </button>
+      <div class="phone-kpi-card bg-white">
+        <span class="phone-kpi-label"><span>Month / <span class="num" id="ph-mon-quota">2,500</span></span></span>
+        <span class="phone-kpi-num" id="ph-mon-num">—</span>
+        <span class="phone-kpi-sub" id="ph-mon-sub">Measured ledger total</span>
+      </div>
+    </section>
+
+    <section class="card phone-machine bg-blue" id="ph-machine-card" aria-live="polite">
+      <div class="phone-machine-top">
+        <h2 class="phone-machine-title" id="ph-m-title">Loading...</h2>
+        <span class="pill bg-yellow" id="ph-m-badge">Checking</span>
+      </div>
+      <span class="small" id="ph-m-detail">Loading sessions and task status...</span>
+      <div id="ph-m-progress-wrap" class="col g4" hidden>
+        <div class="wrap between g8 small strong">
+          <span id="ph-m-prog-label">Spent / Cap</span>
+          <span class="num" id="ph-m-prog-nums">—</span>
+        </div>
+        <div class="phone-bar" aria-hidden="true"><i id="ph-m-prog-bar"></i></div>
+      </div>
+      <div class="phone-machine-acts" id="ph-m-acts">
+        <button type="button" class="btn-big bg-green" id="ph-btn-power">Start GPU</button>
+        <button type="button" class="btn bg-white" id="ph-btn-secondary">Start CPU (0 CCU)</button>
+      </div>
+      <span class="small" id="ph-m-foot"></span>
+    </section>
+
+    <section class="card col g10" id="ph-sessions-card" hidden>
+      <div class="wrap between g8">
+        <h2 class="h3">Sessions &amp; External Runtimes</h2>
+        <span class="small sub" id="ph-sess-measured"></span>
+      </div>
+      <div class="list" id="ph-sessions-list"></div>
+    </section>
+
+    <section class="phone-pink-focus" id="ph-pending-card" hidden>
+      <div class="wrap between g8">
+        <span class="strong" id="ph-pending-title">—</span>
+        <span class="pill bg-white">Needs Approval</span>
+      </div>
+      <span class="small" id="ph-pending-meta"></span>
+      <a class="btn bg-green phone-btn-full" id="ph-pending-btn" href="/m/approve" data-page="phone_approve">Set Cap &amp; Approve</a>
+      <span class="small sub" id="ph-pending-extra" hidden></span>
+    </section>
+
+    <section class="card phone-quick-list" aria-label="Quick tasks and renders">
+      <div id="ph-quick-list">
+        <div class="phone-quick-row"><span class="sub">Loading tasks and renders...</span></div>
+      </div>
+      <a class="phone-quick-row" href="/tasks" data-page="tasks">
+        <span class="phone-quick-title">Full Task Queue (/tasks)</span>
+        <span class="pill bg-white">All</span>
+      </a>
+      <a class="phone-quick-row" href="/canvas" data-page="canvas">
+        <span class="phone-quick-title">2D Node Canvas (/canvas)</span>
+        <span class="pill bg-yellow">Canvas</span>
+      </a>
+    </section>
+  </main>
+
+  <nav class="phone-nav" aria-label="Mobile navigation">
+    <a href="/m" data-page="phone_home" class="active" aria-current="page">Hub</a>
+    <a href="/m/approve" data-page="phone_approve">Tasks</a>
+    <a href="/m/review" data-page="phone_review">Review</a>
+    <a href="/assets" data-page="assets">Assets</a>
+    <a href="/ledger" data-page="ledger">Ledger</a>
+  </nav>
+</div>
+
+<dialog id="power-dialog" class="po-dialog phone-sheet" aria-labelledby="po-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h1" id="po-title">Start Runtime</h2>
+      <span class="pill bg-yellow">Starts on confirm</span>
+    </div>
+
+    <div class="po-acc-grid">
+      <button type="button" class="po-acc-btn active" id="po-acc-g4" data-acc="G4" aria-pressed="true">
+        <span class="po-acc-name">G4</span>
+        <span class="small strong">RTX PRO 6000 · 96GB</span>
+        <span class="small" id="po-g4-rate">~10.05 <span class="est">est</span> CCU/hr</span>
+      </button>
+      <button type="button" class="po-acc-btn" id="po-acc-cpu" data-acc="CPU" aria-pressed="false">
+        <span class="po-acc-name">CPU</span>
+        <span class="small strong">Validation · 0 CCU</span>
+        <span class="small" id="po-cpu-rate">Usually 0 CCU measured</span>
+      </button>
+    </div>
+
+    <div class="col g8">
+      <label class="lab" for="po-min">Max runtime (minutes)</label>
+      <div class="po-presets">
+        <button type="button" class="btn po-preset-btn" data-po-preset="30">30</button>
+        <button type="button" class="btn po-preset-btn" data-po-preset="60">60</button>
+        <button type="button" class="btn po-preset-btn active" data-po-preset="90">90</button>
+        <button type="button" class="btn po-preset-btn" data-po-preset="120">120</button>
+      </div>
+      <div class="po-fields">
+        <div class="col g4">
+          <label class="lab-sm" for="po-min">Custom min</label>
+          <input id="po-min" class="po-input" type="number" min="1" max="720" step="1" value="90">
+        </div>
+        <div class="col g4">
+          <label class="lab-sm" for="po-name">Session name</label>
+          <input id="po-name" class="po-input text-mode" type="text" value="" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <span class="small sub" id="po-est-hint">Auto-stops when time is up</span>
+    </div>
+
+    <div class="flat po-checks">
+      <label class="po-check" for="po-dog">
+        <input id="po-dog" type="checkbox">
+        <span class="small" id="po-dog-desc"><span class="strong">Remote watchdog</span>: Idle threshold matches max runtime.</span>
+      </label>
+      <label class="po-check" for="po-run">
+        <input id="po-run" type="checkbox">
+        <span class="small" id="po-run-desc"><span class="strong">Run approved tasks after boot</span> (unchecked by default)</span>
+      </label>
+      <div id="po-run-detail" class="flat small" hidden></div>
+      <label class="po-check" for="po-warm">
+        <input id="po-warm" type="checkbox">
+        <span class="small" id="po-warm-desc"><span class="strong">Download models &amp; launch ComfyUI on boot</span> (~<span class="num">6</span><span class="est">est</span> min)</span>
+      </label>
+      <div id="po-buffer-hint" class="flat small bg-yellow-soft" hidden></div>
+    </div>
+
+    <div class="col g4" id="po-preflight-box">
+      <div class="kv"><span>Pre-boot balance (fresh)</span><span id="po-pre-bal">Checking...</span></div>
+      <div class="kv"><span>Active account runtimes</span><span id="po-pre-sess">Checking...</span></div>
+      <div class="flat bg-red-soft small col g4" id="po-pre-err" hidden></div>
+    </div>
+
+    <div class="col g8" id="po-live-status" hidden></div>
+
+    <div class="po-actions">
+      <button type="button" class="btn-big bg-green po-submit" id="po-submit">Confirm Start</button>
+      <button type="button" class="btn-big po-cancel" id="po-cancel">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="orphan-dialog" class="po-dialog phone-sheet" aria-labelledby="orp-title">
+  <div class="po-body">
+    <div class="wrap between g8">
+      <h2 class="h2 xl" id="orp-title">Unassign This Orphan Only</h2>
+      <span class="pill bg-red">Targeted Reclaim</span>
+    </div>
+    <div class="small">Verified as a late-allocated orphan created during this panel's boot with no local session name. Confirming will unassign only this endpoint without touching other account runtimes.</div>
+    <div class="flat bg-red-soft col g4" id="orp-target-info"></div>
+    <div class="flat bg-red-soft mono" id="orp-error" hidden></div>
+    <div class="po-actions">
+      <button type="button" class="btn po-cancel" id="orp-cancel-btn" autofocus>Cancel</button>
+      <button type="button" class="btn bg-red po-submit" id="orp-confirm-btn">Unassign Only This</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/power.js"></script>
+<script src="/static/js/phone.js"></script>
+<script>FGPhone.initHomePage();</script>
+</body>
+</html>

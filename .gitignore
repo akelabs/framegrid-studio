@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Runtime data, credentials, and local state (never commit)
+data/
+*.db
+*.db-wal
+*.db-shm
+panel_config.json
+colab_sessions.json
+drive_client_secret.json
+drive_token.json
+token.json
+.env
+.env.*
+
+# Logs and local launcher artifacts
+*.log
+last-test.log
+start.ps1
+start.sh
+start-panel.cmd
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

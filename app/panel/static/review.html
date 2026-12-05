@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameGrid Studio · Review &amp; Delivery</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="shell">
+  <nav class="side-nav" aria-label="Main Navigation">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub">GPU · Canvas · Render</span></div>
+    </div>
+    <div class="nav-list">
+      <a class="nav-item" href="/" data-page="overview"><span class="nav-long">Overview</span><span class="nav-short">Home</span></a>
+      <a class="nav-item" href="/canvas" data-page="canvas"><span class="nav-long">2D Canvas</span><span class="nav-short">Canvas</span></a>
+      <a class="nav-item" href="/tasks" data-page="tasks"><span class="nav-long">Task Queue</span><span class="nav-short">Tasks</span></a>
+      <a class="nav-item active" href="/review" data-page="review" aria-current="page"><span class="nav-long">Review &amp; QC</span><span class="nav-short">Review</span></a>
+      <a class="nav-item" href="/assets" data-page="assets"><span class="nav-long">Assets &amp; Drive</span><span class="nav-short">Assets</span></a>
+      <a class="nav-item" href="/ledger" data-page="ledger"><span class="nav-long">Compute &amp; Ledger</span><span class="nav-short">Ledger</span></a>
+    </div>
+    <div class="flat col nav-env" id="env-nav"><span class="lab">Runtime</span><span>Loading...</span></div>
+  </nav>
+
+  <header class="mobile-head">
+    <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub" id="m-host">Runtime loading...</span></div>
+    <div class="m-head-right">
+      <a class="btn btn-sm bg-white" href="/m" data-page="phone_home">Mobile View</a>
+      <span id="m-mode"></span>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="banner bg-blue-soft between only-narrow">
+      <span class="small strong">Reviewing on mobile? Switch to the mobile review view for shot-by-shot finalization.</span>
+      <a class="btn btn-sm bg-yellow" href="/m/review" data-page="phone_review">Mobile Review</a>
+    </div>
+    <div class="page-head">
+      <div class="col g4">
+        <h1 class="h1">Review &amp; Delivery</h1>
+        <span class="sub">Inspect all rendered tasks in one place: completed shots, human finalization progress, rerun versions, and BT.709 delivery status</span>
+      </div>
+      <div class="wrap g10">
+        <span id="mode-pill" class="only-wide"></span>
+        <button class="btn" type="button" id="rv-refresh-btn">Refresh List</button>
+        <a class="btn bg-yellow" href="/tasks" data-page="tasks">Open Task Queue</a>
+      </div>
+    </div>
+
+    <div class="banner bg-red-soft" id="rv-error" role="alert" hidden>
+      <span class="mono grow" id="rv-error-text"></span>
+      <button class="btn btn-sm" type="button" id="rv-error-close">Dismiss</button>
+    </div>
+
+    <section class="card col g14" aria-labelledby="rv-list-heading">
+      <div class="wrap between g12">
+        <h2 class="h2" id="rv-list-heading">Pending Review &amp; Delivered Tasks</h2>
+        <div class="filter-tabs" role="group" aria-label="Filter review tasks">
+          <button type="button" class="filter-tab active" data-rv-filter="all">All <span class="tab-cnt" id="rv-cnt-all">0</span></button>
+          <button type="button" class="filter-tab" data-rv-filter="pending">Needs Review <span class="tab-cnt" id="rv-cnt-pending">0</span></button>
+          <button type="button" class="filter-tab" data-rv-filter="ready">Ready to Deliver <span class="tab-cnt" id="rv-cnt-ready">0</span></button>
+          <button type="button" class="filter-tab" data-rv-filter="delivered">Delivered BT.709 <span class="tab-cnt" id="rv-cnt-delivered">0</span></button>
+        </div>
+      </div>
+      <div id="rv-grid" class="review-grid">
+        <div class="empty">Loading rendered tasks...</div>
+      </div>
+    </section>
+
+    <section class="card col g4 only-narrow" id="env-main"><span class="lab">Runtime</span><span>Loading...</span></section>
+  </main>
+</div>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/review.js"></script>
+<script>FGReview.initReviewPage();</script>
+</body>
+</html>

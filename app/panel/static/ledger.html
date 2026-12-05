@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrameGrid Studio · Compute &amp; Ledger</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="shell">
+  <nav class="side-nav" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub">GPU · Canvas · Render</span></div>
+    </div>
+    <div class="nav-list">
+      <a class="nav-item" href="/" data-page="overview"><span class="nav-long">Overview</span><span class="nav-short">Home</span></a>
+      <a class="nav-item" href="/canvas" data-page="canvas"><span class="nav-long">2D Canvas</span><span class="nav-short">Canvas</span></a>
+      <a class="nav-item" href="/tasks" data-page="tasks"><span class="nav-long">Task Queue</span><span class="nav-short">Tasks</span></a>
+      <a class="nav-item" href="/review" data-page="review"><span class="nav-long">Review &amp; QC</span><span class="nav-short">Review</span></a>
+      <a class="nav-item" href="/assets" data-page="assets"><span class="nav-long">Assets &amp; Drive</span><span class="nav-short">Assets</span></a>
+      <a class="nav-item active" href="/ledger" data-page="ledger" aria-current="page"><span class="nav-long">Compute &amp; Ledger</span><span class="nav-short">Ledger</span></a>
+    </div>
+    <div class="flat col nav-env" id="env-nav"><span class="lab">Runtime</span><span>Loading...</span></div>
+  </nav>
+
+  <header class="mobile-head">
+    <div class="col grow"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub" id="m-host">Runtime loading...</span></div>
+    <div class="row g8">
+      <span id="m-mode"></span>
+      <a class="btn btn-sm" href="/m" data-page="phone_home"><span class="unit strong">Mobile View</span></a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div class="wrap g12"><h1 class="h1">Compute &amp; Ledger</h1><span id="mode-pill" class="only-wide"></span></div>
+      <div class="wrap g12">
+        <button type="button" class="btn" id="btn-check-sessions">Audit Sessions</button>
+        <button type="button" class="btn bg-green" id="btn-open-power">Power On</button>
+      </div>
+    </div>
+
+    <div class="banner bg-red-soft" id="action-error" hidden>
+      <span class="strong">GPU action failed:</span><span class="mono grow" id="action-error-text"></span>
+      <button type="button" class="btn" id="action-error-close">Dismiss</button>
+    </div>
+    <div class="banner bg-red-soft col" id="load-error" hidden></div>
+    <div class="banner bg-pink-soft" id="orphan-banner" role="status" hidden></div>
+
+    <!-- Live power-on progress card -->
+    <section class="card power-progress-card" id="power-on-card" aria-live="polite" hidden></section>
+
+    <!-- 3-step shutdown verification card -->
+    <section class="card stop-card" id="stop-steps-card" aria-live="polite" hidden></section>
+
+    <div class="split">
+      <!-- Active Sessions (Stop + single-endpoint orphan unassign) -->
+      <section class="card col g10">
+        <div class="wrap between g12"><h2 class="h2">Sessions</h2><span class="sub" id="sess-measured">Loading...</span></div>
+        <div class="table-wrap">
+          <table class="tbl stack" id="sess-table">
+            <thead><tr><th>Session</th><th>GPU</th><th>Status</th><th>First Seen / Up</th><th>Watchdog / Auto-Stop</th><th>Endpoint</th><th class="r">Action</th></tr></thead>
+            <tbody><tr><td colspan="7" class="sub">Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <span class="small">Single-endpoint unassign is permitted only for unnamed late orphans spawned by this panel; external and unrecognized [?] instances are alert-only and never terminated.</span>
+      </section>
+
+      <!-- Monthly Summary -->
+      <section class="card col g8 bg-yellow">
+        <h2 class="h2">Monthly Summary</h2>
+        <div class="kv"><span>Current Balance</span><span class="num" id="sum-bal">—</span></div>
+        <div class="kv"><span>Est. G4 Runtime</span><span id="sum-est-hours">—</span></div>
+        <div class="kv"><span>Last Measured</span><span id="sum-bal-when">—</span></div>
+        <div class="kv"><span>Month Used / Allowance</span><span class="num" id="sum-month">—</span></div>
+        <div class="kv"><span>Measured Total (All Time)</span><span class="num" id="sum-measured">—</span></div>
+        <div class="kv"><span>Excluded Rows</span><span id="sum-est">—</span></div>
+        <span id="sum-flags" class="wrap g8"></span>
+        <span class="small" id="sum-basis"></span>
+      </section>
+    </div>
+
+    <!-- Compute Ledger Table -->
+    <section class="card col g10" id="ledger-card">
+      <div class="wrap between g12"><h2 class="h2">Compute Ledger</h2><span class="sub">Totals sum measured runs only; estimated rows carry EST and are excluded</span></div>
+      <div class="table-wrap">
+        <table class="tbl stack" id="ledger-table">
+          <thead><tr>
+            <th>Date</th><th>Project</th><th>Host</th><th>GPU</th><th class="r">CCU</th><th>Type</th>
+            <th class="r">Usable Clips</th><th class="r">Reruns</th><th class="r">Unit Cost</th><th>Source</th>
+          </tr></thead>
+          <tbody><tr><td colspan="10" class="sub">Loading...</td></tr></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <div class="wrap between g10" id="ledger-pager" aria-label="Compute ledger pagination">
+        <div class="col g4 grow">
+          <span class="small strong" id="ledger-pager-info">Page 1 / 1 · 0 items</span>
+          <span class="sub small">Totals cover all measured rows</span>
+        </div>
+        <div class="row g8">
+          <button type="button" class="btn" id="ledger-prev" disabled>Prev</button>
+          <button type="button" class="btn" id="ledger-next" disabled>Next</button>
+        </div>
+        <select class="select assets-toolbar-select" id="ledger-page-size" aria-label="Ledger rows per page">
+          <option value="8">8 / page</option>
+          <option value="20">20 / page</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+      <span class="small" id="ledger-notes"></span>
+    </section>
+
+    <!-- Session History (/api/sessions/history) -->
+    <section class="card col g8" id="hist-card">
+      <div class="wrap between g8"><h2 class="h2">Session History</h2><span class="sub">Observed runtime instances, latest 100</span></div>
+      <div class="table-wrap">
+        <table class="tbl stack" id="hist-table">
+          <thead><tr><th>Session</th><th>GPU</th><th>First Seen</th><th>Ended At</th><th class="r">Duration</th><th>Zero-Verified</th><th>Endpoint</th><th>Source</th></tr></thead>
+          <tbody><tr><td colspan="8" class="sub">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="wrap between g10" id="hist-pager" aria-label="Session history pagination">
+        <span class="small strong grow" id="hist-pager-info">Page 1 / 1 · 0 items</span>
+        <div class="row g8">
+          <button type="button" class="btn" id="hist-prev" disabled>Prev</button>
+          <button type="button" class="btn" id="hist-next" disabled>Next</button>
+        </div>
+        <select class="select assets-toolbar-select" id="hist-page-size" aria-label="Session history rows per page">
+          <option value="8">8 / page</option>
+          <option value="15">15 / page</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+      <span class="small">"Zero-Verified" requires 2 consecutive clean polls after shutdown; polled duration is advisory only, while actual cost is measured from post-stop balance deltas.</span>
+    </section>
+
+    <!-- Balance Snapshots -->
+    <section class="card col g8" id="snap-card">
+      <div class="wrap between g8"><h2 class="h2">Balance Snapshots</h2><span class="sub" id="snap-src"></span></div>
+      <div class="table-wrap">
+        <table class="tbl stack" id="snap-table">
+          <thead><tr><th>Measured At</th><th class="r">Balance CCU</th><th>Source</th></tr></thead>
+          <tbody><tr><td colspan="3" class="sub">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="wrap between g10" id="snap-pager" aria-label="Balance snapshots pagination">
+        <span class="small strong grow" id="snap-pager-info">Page 1 / 1 · 0 items</span>
+        <div class="row g8">
+          <button type="button" class="btn" id="snap-prev" disabled>Prev</button>
+          <button type="button" class="btn" id="snap-next" disabled>Next</button>
+        </div>
+        <select class="select assets-toolbar-select" id="snap-page-size" aria-label="Balance snapshots per page">
+          <option value="8">8 / page</option>
+          <option value="15">15 / page</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Power-On Confirmation Dialog (run-approved checkbox is NEVER checked by default) -->
+<dialog id="power-dialog" class="po-dialog" aria-labelledby="po-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h1" id="po-title">Power On</h2>
+      <span class="pill bg-yellow">Single-Click Boot</span>
+    </div>
+
+    <div class="col g8">
+      <span class="lab">Instance Type</span>
+      <div class="po-acc-grid">
+        <button type="button" class="po-acc-btn active" id="po-acc-g4" data-acc="G4" aria-pressed="true">
+          <span class="po-acc-name">G4</span>
+          <span class="small strong">RTX PRO 6000 · 96GB</span>
+          <span class="small" id="po-g4-rate">~10.05 <span class="est">EST</span> CCU/hr · Primary Render</span>
+        </button>
+        <button type="button" class="po-acc-btn" id="po-acc-cpu" data-acc="CPU" aria-pressed="false">
+          <span class="po-acc-name">CPU</span>
+          <span class="small strong">Dry-Run / Verify</span>
+          <span class="small" id="po-cpu-rate">Typically 0 CCU · ~0.08 <span class="est">EST</span>/hr</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="po-fields">
+      <div class="col g4">
+        <label class="lab" for="po-name">Session Name</label>
+        <input id="po-name" class="po-input text-mode" type="text" value="" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="col g4">
+        <label class="lab" for="po-min">Max Runtime (min)</label>
+        <input id="po-min" class="po-input" type="number" min="1" max="720" step="1" value="90">
+      </div>
+    </div>
+
+    <div class="col g8">
+      <div class="po-presets">
+        <button type="button" class="btn po-preset-btn" data-po-preset="30">30</button>
+        <button type="button" class="btn po-preset-btn" data-po-preset="60">60</button>
+        <button type="button" class="btn po-preset-btn active" data-po-preset="90">90</button>
+        <button type="button" class="btn po-preset-btn" data-po-preset="120">120</button>
+      </div>
+      <span class="small sub" id="po-est-hint">Auto-shutdown at deadline · 90m max ~15.08 <span class="est">EST</span> CCU (direct boot does not require a CCU cap)</span>
+    </div>
+
+    <div class="flat po-checks">
+      <label class="po-check" for="po-dog">
+        <input id="po-dog" type="checkbox" checked>
+        <span class="small" id="po-dog-desc"><span class="strong">Remote Watchdog</span>: Direct boot aligns idle timeout with max runtime (<b>90 min</b>, no early 20m idle cut); 15m disconnect release and total cap remain active.</span>
+      </label>
+      <label class="po-check" for="po-run">
+        <input id="po-run" type="checkbox">
+        <span class="small" id="po-run-desc"><span class="strong">Run approved tasks after boot</span> (off by default: direct boot allocates GPU without binding tasks)</span>
+      </label>
+      <div id="po-run-detail" class="flat small" hidden></div>
+      <label class="po-check" for="po-warm">
+        <input id="po-warm" type="checkbox">
+        <span class="small" id="po-warm-desc"><span class="strong">Preload models &amp; start ComfyUI on boot</span> (~<span class="num">4</span><span class="est">EST</span> min)</span>
+      </label>
+    </div>
+
+    <div class="col g4" id="po-preflight-box">
+      <div class="kv"><span>Pre-Boot Balance (Fresh)</span><span id="po-pre-bal">Checking...</span></div>
+      <div class="kv"><span>Active Account Instances</span><span id="po-pre-sess">Verifying...</span></div>
+      <div class="flat bg-red-soft small col g4" id="po-pre-err" hidden></div>
+    </div>
+
+    <div class="col g8" id="po-live-status" hidden></div>
+
+    <div class="po-actions">
+      <button type="button" class="btn-big bg-green po-submit" id="po-submit">Confirm Boot</button>
+      <button type="button" class="btn-big po-cancel" id="po-cancel">Cancel</button>
+    </div>
+    <span class="small sub">Failed allocations clean up any stray instance before retrying (up to 3 attempts), and timeouts audit for late orphans. Rebooting right after shutdown may take a moment.</span>
+  </div>
+</dialog>
+
+<!-- Late Orphan Single-Endpoint Unassign Dialog -->
+<dialog id="orphan-dialog" class="po-dialog po-confirm" aria-labelledby="orp-title">
+  <div class="po-body">
+    <div class="wrap between g8">
+      <h2 class="h2 xl" id="orp-title">Unassign This Orphan Only</h2>
+      <span class="pill bg-red">Targeted Cleanup</span>
+    </div>
+    <div class="small">Verified as an <b>unnamed late-allocated orphan spawned during this boot</b>. Confirming will unassign only this unique endpoint and never touch other sessions on your account.</div>
+    <div class="flat bg-red-soft col g4" id="orp-target-info"></div>
+    <div class="flat bg-red-soft mono" id="orp-error" hidden></div>
+    <div class="wrap g10 between">
+      <button type="button" class="btn" id="orp-cancel-btn" autofocus>Cancel</button>
+      <button type="button" class="btn bg-red" id="orp-confirm-btn">Unassign This Endpoint</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/power.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = FG, $ = T.$, esc = T.esc, D = T.DASH;
+  var state = { health: null, env: null, usage: null, sessions: null, ledger: null };
+  var sessionsReceivedAtMs = Date.now();
+  var loadErrors = {};
+  var lastSig = null;
+
+  var P = FGPower.create({
+    getInitialUsage: function () { return state.usage; },
+    getInitialSessions: function () { return state.sessions; },
+    onPreflightUsage: function (u) { state.usage = u; renderUsage(); },
+    onPreflightSessions: function (s) { state.sessions = s; sessionsReceivedAtMs = Date.now(); renderSessions(); },
+    onSessionsChanged: function () {
+      T.api('/api/sessions').then(function (s) {
+        state.sessions = s;
+        sessionsReceivedAtMs = Date.now();
+        renderSessions();
+      }, function () {});
+      loadHistory();
+    },
+    onLedgerUpdated: function () {
+      T.api('/api/usage').then(function (u) { state.usage = u; renderUsage(); }, function () {});
+      T.api('/api/ledger').then(function (l) { state.ledger = l; renderLedger(); }, function () {});
+      loadUsageHistory();
+      loadHistory();
+    },
+    onPowerStateRender: function () {
+      renderUsage();
+      renderSessions();
+    },
+    onActionError: function (msg) {
+      T.setText('#action-error-text', msg || '');
+      $('#action-error').hidden = false;
+    }
+  });
+
+  $('#action-error-close').addEventListener('click', function () { $('#action-error').hidden = true; });
+  $('#btn-open-power').addEventListener('click', function () { P.openPowerDialog('G4'); });
+  $('#btn-check-sessions').addEventListener('click', function () {
+    var b = $('#btn-check-sessions');
+    if (b.disabled) return;
+    b.disabled = true;
+    b.classList.add('busy');
+    b.innerHTML = '<span class="spin" aria-hidden="true"></span>Auditing...';
+    Promise.all([
+      T.api('/api/sessions').then(function (s) { state.sessions = s; sessionsReceivedAtMs = Date.now(); renderSessions(); }),
+      P.loadPowerState(),
+      loadHistory()
+    ]).then(function () {}, function (e) {
+      T.setText('#action-error-text', e && e.message ? e.message : String(e));
+      $('#action-error').hidden = false;
+    }).then(function () {
+      b.disabled = false;
+      b.classList.remove('busy');
+      b.textContent = 'Audit Sessions';
+    });
+  });
+
+  function showLoadErrors() {
+    var keys = Object.keys(loadErrors), box = $('#load-error');
+    if (!keys.length) { box.hidden = true; return; }
+    box.innerHTML = '<span class="strong">Failed to load endpoints:</span>' + keys.map(function (k) {
+      return '<span class="mono">' + esc(k) + ' -> ' + esc(loadErrors[k]) + '</span>';
+    }).join('');
+    box.hidden = false;
+  }
+  function track(name, p) {
+    return p.then(function (d) { delete loadErrors[name]; showLoadErrors(); return d; },
+      function (e) { loadErrors[name] = e.message || String(e); showLoadErrors(); throw e; });
+  }
+  function isNil(v) { return v === null || v === undefined; }
+  function cell(label, html, cls) {
+    return '<td data-label="' + esc(label) + '"' + (cls ? ' class="' + cls + '"' : '') + '><span class="cv">' + html + '</span></td>';
+  }
+  function fold(label, text, n) {
+    if (isNil(text) || text === '') return D;
+    text = String(text);
+    if (text.length <= (n || 40)) return '<span class="small">' + esc(text) + '</span>';
+    return '<details class="fold"><summary>' + esc(text.slice(0, 18)) + '…</summary><span class="small">' + esc(text) + '</span></details>';
+  }
+  function emptyRow(cols, html) { return '<tr><td colspan="' + cols + '" class="sub" data-label="">' + html + '</td></tr>'; }
+
+  function renderEnv(err) {
+    T.setHTML('#env-nav', T.envHTML(state.env, state.health, err));
+    var host = state.env ? 'Host ' + (state.env.host || 'local') + (state.env.colab && state.env.colab.available ? ' · CLI Ready' : ' · CLI Offline') : (err ? 'Runtime unavailable' : 'Runtime loading...');
+    T.setText('#m-host', host);
+  }
+  function renderMode() {
+    var html = T.modePill(state.health);
+    T.setHTML('#mode-pill', html); T.setHTML('#m-mode', html);
+  }
+
+  // ---------------- Sessions Table
+  function renderSessions() {
+    var S = state.sessions; if (!S) return;
+    var tb = $('#sess-table tbody'), ob = $('#orphan-banner');
+    if (S.error || !Array.isArray(S.sessions)) {
+      T.setText('#sess-measured', 'Last poll ' + T.clock(S.measured_at));
+      tb.innerHTML = emptyRow(7, '<span class="strong">Failed to query sessions:</span> <span class="mono">' + esc(S.error || 'No session list returned') + '</span> (status unknown)');
+      ob.hidden = true;
+      return;
+    }
+    var list = S.sessions;
+    var panelOrphans = list.filter(T.isPanelOrphan);
+    var externals = list.filter(T.isExternal);
+    var unknowns = list.filter(function (s) { return T.sessOwner(s) === 'unknown'; });
+    var nonPanelCount = list.length - list.filter(T.isPanelManaged).length;
+
+    var rateTxt = isNil(S.rate_ccu_per_hour) ? D : T.numEst(S.rate_ccu_per_hour, S.rate_is_estimate);
+    T.setHTML('#sess-measured', esc('Last checked ' + T.clock(S.measured_at) + ': ' + list.length + ' active' +
+      (panelOrphans.length ? ' (' + panelOrphans.length + ' late orphan)'
+        : (nonPanelCount ? ' (' + nonPanelCount + ' non-managed)'
+        : (list.length ? ', all managed' : '')))) +
+      ' · Rate ' + rateTxt + ' CCU/hr');
+
+    if (!list.length) {
+      tb.innerHTML = emptyRow(7, S.running ? 'Session list empty, backend reports active: ' + esc(S.running_basis || '') : 'GPU offline · ' + (S.rate_ccu_per_hour ? rateTxt : '0') + ' CCU/hr');
+    } else {
+      tb.innerHTML = list.map(function (s) {
+        var owner = T.sessOwner(s);
+        var rowCls = owner === 'panel_orphan' ? 'bg-red-soft'
+          : (owner === 'external' ? 'bg-blue-soft'
+          : (owner === 'unknown' ? 'bg-pink-soft' : 'bg-yellow-soft'));
+        return '<tr class="' + rowCls + '">' +
+          cell('Session', '<span class="num">' + esc(T.sessName(s)) + '</span>') +
+          cell('GPU', esc((s.accelerator || D) + (s.shape ? ' · ' + s.shape : ''))) +
+          cell('Status', '<span class="wrap g4">' + P.sessionBadgesHTML(s) + '</span>') +
+          cell('First Seen / Up', '<span class="num">' + esc(T.clock(s.first_seen)) + '</span> · <span data-since="' + esc(s.first_seen || '') + '">' + esc(T.since(s.first_seen)) + '</span>') +
+          cell('Watchdog / Auto-Stop', '<span class="small">' + P.sessionProtectionHTML(s, sessionsReceivedAtMs) + '</span>') +
+          cell('Endpoint', '<span class="mono" title="' + esc(s.endpoint || '') + '">' + esc(T.tail6(s.endpoint)) + '</span>') +
+          cell('Action', P.sessionActionHTML(s), 'r') +
+        '</tr>';
+      }).join('');
+    }
+
+    if (panelOrphans.length) {
+      ob.className = 'banner bg-red-soft';
+      ob.innerHTML = '<span class="h3">Managed Late Orphan · ' + panelOrphans.length + ' (Still Billing)</span>' +
+        '<span>Spawned during this boot without a local session name. Use "Unassign Only This" to reclaim cleanly.</span>' +
+        '<button type="button" class="btn bg-red btn-sm" data-unassign-orphan="' + esc(panelOrphans[0].endpoint) + '">Unassign Only This</button>';
+      ob.hidden = false;
+    } else if (externals.length || unknowns.length) {
+      ob.className = 'banner ' + (unknowns.length ? 'bg-pink-soft' : 'bg-blue-soft');
+      ob.innerHTML = '<span class="h3">Non-Managed Instances · ' + (externals.length + unknowns.length) + '</span>' +
+        (S.orphan_hint ? '<span>' + esc(S.orphan_hint) + '</span>'
+          : '<span>Includes external or unrecognized [?] instances (possibly another project or workstation) — <b>alert only, never unassigned automatically</b>.</span>');
+      ob.hidden = false;
+    } else {
+      ob.hidden = true;
+    }
+  }
+
+  // ---------------- Generic Client-Side Pager
+  function isNarrow() { return window.innerWidth <= 760; }
+  function defaultPageSize(wideSize) { return isNarrow() ? '8' : String(wideSize); }
+
+  function createPager(opts) {
+    var st = {
+      page: 1,
+      wideSize: opts.wideSize,
+      size: defaultPageSize(opts.wideSize),
+      userPicked: false,
+      total: 0,
+      totalPages: 1
+    };
+    var prevEl = $(opts.prevSel);
+    var nextEl = $(opts.nextSel);
+    var sizeEl = $(opts.sizeSel);
+    var infoEl = $(opts.infoSel);
+    var cardEl = $(opts.cardSel);
+    if (sizeEl) sizeEl.value = st.size;
+
+    function scrollTopIfNarrow() {
+      if (isNarrow() && cardEl && typeof cardEl.scrollIntoView === 'function') {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function syncUI() {
+      if (infoEl) infoEl.textContent = 'Page ' + st.page + ' / ' + st.totalPages + ' · ' + st.total + ' items';
+      if (prevEl) prevEl.disabled = st.total === 0 || st.page <= 1;
+      if (nextEl) nextEl.disabled = st.total === 0 || st.page >= st.totalPages;
+      if (sizeEl && sizeEl.value !== st.size) sizeEl.value = st.size;
+    }
+
+    function slice(items) {
+      var list = Array.isArray(items) ? items : [];
+      st.total = list.length;
+      if (st.size === 'all') {
+        st.totalPages = 1;
+        st.page = 1;
+        syncUI();
+        return list;
+      }
+      var per = Math.max(1, parseInt(st.size, 10) || (isNarrow() ? 8 : st.wideSize));
+      st.totalPages = Math.max(1, Math.ceil(st.total / per));
+      if (st.page > st.totalPages) st.page = st.totalPages;
+      if (st.page < 1) st.page = 1;
+      syncUI();
+      var start = (st.page - 1) * per;
+      return list.slice(start, start + per);
+    }
+
+    if (prevEl) prevEl.addEventListener('click', function () {
+      if (st.page <= 1) return;
+      st.page -= 1;
+      opts.onRender();
+      scrollTopIfNarrow();
+    });
+    if (nextEl) nextEl.addEventListener('click', function () {
+      if (st.page >= st.totalPages) return;
+      st.page += 1;
+      opts.onRender();
+      scrollTopIfNarrow();
+    });
+    if (sizeEl) sizeEl.addEventListener('change', function () {
+      st.size = sizeEl.value;
+      st.userPicked = true;
+      st.page = 1;
+      opts.onRender();
+    });
+
+    function syncResponsiveDefault() {
+      if (st.userPicked) return false;
+      var nextSize = defaultPageSize(st.wideSize);
+      if (nextSize === st.size) return false;
+      st.size = nextSize;
+      st.page = 1;
+      if (sizeEl) sizeEl.value = st.size;
+      return true;
+    }
+
+    return { slice: slice, syncResponsiveDefault: syncResponsiveDefault };
+  }
+
+  var ledgerPager = createPager({
+    wideSize: 20,
+    prevSel: '#ledger-prev', nextSel: '#ledger-next',
+    sizeSel: '#ledger-page-size', infoSel: '#ledger-pager-info',
+    cardSel: '#ledger-card',
+    onRender: function () { renderLedger(true); }
+  });
+  var histPager = createPager({
+    wideSize: 15,
+    prevSel: '#hist-prev', nextSel: '#hist-next',
+    sizeSel: '#hist-page-size', infoSel: '#hist-pager-info',
+    cardSel: '#hist-card',
+    onRender: function () { renderHistory(); }
+  });
+  var snapPager = createPager({
+    wideSize: 15,
+    prevSel: '#snap-prev', nextSel: '#snap-next',
+    sizeSel: '#snap-page-size', infoSel: '#snap-pager-info',
+    cardSel: '#snap-card',
+    onRender: function () { renderSnapshots(); }
+  });
+
+  window.addEventListener('resize', function () {
+    if (ledgerPager.syncResponsiveDefault() && state.ledger) renderLedger(true);
+    if (histPager.syncResponsiveDefault()) renderHistory();
+    if (snapPager.syncResponsiveDefault()) renderSnapshots();
+  });
+
+  // ---------------- Ledger Table
+  function counted(e) { return !isNil(e.ccu) && e.ccu_is_estimate === false && e.count_in_total !== false; }
+  function estLabel(e) {
+    if (isNil(e.ccu)) return '<span class="sub">N/A</span>';
+    if (e.ccu_is_estimate === true) return '<span class="est">EST</span> Estimated';
+    if (e.ccu_is_estimate === false) return 'Measured' + (e.count_in_total === false ? ' <span class="tag">Excluded</span>' : '');
+    return '<span class="tag">Unmarked</span>';
+  }
+
+  function renderLedger(onlyTable) {
+    var L = state.ledger; if (!L) return;
+    var es = (L.entries || []).slice().sort(T.byNewest);
+    var tb = $('#ledger-table tbody'), tf = $('#ledger-table tfoot');
+    var sum = 0, nCounted = 0, nEst = 0, nOther = 0;
+
+    // Always aggregate across the full dataset, never only the current page
+    es.forEach(function (e) {
+      var est = e.ccu_is_estimate === true;
+      if (counted(e)) { sum += Number(e.ccu); nCounted++; }
+      else if (est && !isNil(e.ccu)) nEst++;
+      else nOther++;
+    });
+
+    var pageRows = ledgerPager.slice(es);
+    if (!es.length) {
+      tb.innerHTML = emptyRow(10, 'No ledger entries yet');
+    } else {
+      tb.innerHTML = pageRows.map(function (e) {
+        var est = e.ccu_is_estimate === true;
+        var proj = '<span class="strong">' + esc(e.project || 'Untitled') + '</span>' +
+          (e.session ? '<br><span class="sub">Session ' + esc(e.session) + '</span>' : '') +
+          (e.note ? '<div class="sub">' + fold('Note', e.note, 40) + '</div>' : '');
+        return '<tr class="' + (est ? 'is-est' : '') + '">' +
+          cell('Date', '<span class="num">' + esc(e.date || D) + '</span>', 'nowrap') +
+          cell('Project', proj) +
+          cell('Host', esc(e.executor || D)) +
+          cell('GPU', esc(e.machine || D), 'nowrap') +
+          cell('CCU', T.numEst(e.ccu, est), 'r num') +
+          cell('Type', estLabel(e)) +
+          cell('Usable Clips', isNil(e.usable_clips) ? D : esc(e.usable_clips), 'r num') +
+          cell('Reruns', isNil(e.reruns) ? D : esc(e.reruns), 'r num') +
+          cell('Unit Cost', isNil(e.unit_ccu_per_clip) ? D : T.numEst(e.unit_ccu_per_clip, est) + ' <span class="unit">CCU/clip</span>', 'r num') +
+          cell('Source', fold('Source', e.source, 40)) +
+        '</tr>';
+      }).join('');
+    }
+    var notIn = [];
+    if (nEst) notIn.push(nEst + ' estimated');
+    if (nOther) notIn.push(nOther + ' excluded/unmarked');
+    tf.innerHTML = '<tr>' +
+      cell('Total', 'Measured only (' + nCounted + ' rows)<br><span class="sub small">Covers all measured rows</span>') +
+      '<td class="only-wide" colspan="3"></td>' +
+      cell('Measured CCU', nCounted ? T.num(sum) : D, 'r num') +
+      cell('Excluded', notIn.length ? notIn.join(', ') : 'None') +
+      '<td class="only-wide" colspan="4"></td>' +
+    '</tr>';
+
+    if (onlyTable) return;
+
+    var used = L.month_total_ccu, quota = L.monthly_quota_ccu;
+    T.setText('#sum-month', (isNil(used) ? D : T.num(used, 2)) + ' / ' + (isNil(quota) ? D : T.int(quota)));
+    T.setText('#sum-measured', nCounted ? T.num(sum) + ' CCU' : D);
+    T.setText('#sum-est', notIn.length ? notIn.join(', ') : 'None');
+    T.setText('#sum-basis', 'Monthly usage reads month_total_ccu ("—" if unavailable)' +
+      (L.month_total_basis ? '; basis: ' + L.month_total_basis : '') +
+      (L.monthly_quota_source ? '; allowance source: ' + L.monthly_quota_source : '') + '.');
+    var notes = L.notes, extra = [];
+    if (notes) extra.push(Array.isArray(notes) ? notes.join(' ') : String(notes));
+    if (L.month_total_excluded_ids && L.month_total_excluded_ids.length) extra.push('Excluded from monthly total: ' + L.month_total_excluded_ids.join(', ') + '.');
+    T.setText('#ledger-notes', extra.join(' '));
+    var seedErr = L.seed && L.seed.error;
+    if (seedErr) { loadErrors['Ledger seed import'] = String(seedErr); showLoadErrors(); }
+
+    renderSnapshots(L.balance_readings || []);
+  }
+
+  function renderUsage() {
+    var u = state.usage; if (!u) return;
+    T.setText('#sum-bal', isNil(u.balance_ccu) ? D : T.num(u.balance_ccu) + ' CCU');
+    var g4Rate = P.getRate('G4');
+    if (!isNil(u.balance_ccu) && !isNaN(Number(u.balance_ccu)) && g4Rate > 0) {
+      var hrs = Number(u.balance_ccu) / g4Rate;
+      T.setHTML('#sum-est-hours', '~<span class="num">' + esc(T.num(hrs, 1)) + '</span>' + T.estTag() + ' hrs (at ' + esc(T.num(g4Rate)) + T.estTag() + '/hr)');
+    } else {
+      T.setText('#sum-est-hours', D);
+    }
+    T.setText('#sum-bal-when', u.measured_at ? T.relTime(u.measured_at, 'measured') + ' · ' + (u.source || '') : 'Not yet measured');
+    var flags = '';
+    if (u.source === 'mock') flags += '<span class="mock-flag">DEMO DATA</span>';
+    if (u.stale) flags += '<span class="pill">Balance may be stale</span>';
+    T.setHTML('#sum-flags', flags);
+  }
+
+  // ---------------- Balance Snapshots
+  var seedReadings = [];
+  var panelSnaps = [];
+  function renderSnapshots(rows) {
+    if (rows !== undefined) seedReadings = rows || [];
+    var tb = $('#snap-table tbody');
+    T.setText('#snap-src', 'Live snapshots (' + panelSnaps.length + ') + imported history (' + seedReadings.length + ')');
+    var combined = [];
+    panelSnaps.forEach(function (s) {
+      var extra = (s.reported_rate_ccu_per_hour === null || s.reported_rate_ccu_per_hour === undefined) ? '' : ' (Usage rate ' + T.num(s.reported_rate_ccu_per_hour) + '/hr)';
+      combined.push({ measured_at: s.measured_at, balance_ccu: s.balance_ccu, source: (s.source || 'colab usage') + extra, live: true });
+    });
+    seedReadings.slice().reverse().forEach(function (r) {
+      combined.push({ measured_at: r.measured_at, balance_ccu: r.balance_ccu, source: r.source, live: false });
+    });
+    var pageRows = snapPager.slice(combined);
+    if (!combined.length) { tb.innerHTML = emptyRow(3, 'No balance snapshots yet'); return; }
+    tb.innerHTML = pageRows.map(function (r) {
+      var tag = r.live ? '<span class="tag bg-green">Live</span> ' : '';
+      var srcCell = r.source && r.source.indexOf('mock') === 0 ? '<span class="tag bg-pink">' + esc(r.source) + '</span>' : tag + fold('Source', r.source, 48);
+      return '<tr class="' + (r.live ? 'bg-yellow-soft' : '') + '">' +
+        cell('Measured At', esc(r.measured_at || D), 'nowrap') +
+        cell('Balance CCU', T.num(r.balance_ccu), 'r num') +
+        cell('Source', srcCell) +
+      '</tr>';
+    }).join('');
+  }
+  function loadUsageHistory() {
+    if (T.isStub) return Promise.resolve();
+    return T.api('/api/usage/history?limit=100').then(function (d) {
+      panelSnaps = (d && d.snapshots) || [];
+      renderSnapshots();
+    }, function () {});
+  }
+
+  // ---------------- Session History
+  var histRows = [];
+  function minutesBetween(a, b) {
+    var x = new Date(a), y = b ? new Date(b) : new Date();
+    if (isNaN(x) || isNaN(y)) return D;
+    var m = Math.max(0, Math.round((y - x) / 60000));
+    return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+  }
+  function renderHistory(data) {
+    if (data !== undefined) histRows = (data && data.sessions) || [];
+    var tb = $('#hist-table tbody');
+    var pageRows = histPager.slice(histRows);
+    if (!histRows.length) { tb.innerHTML = emptyRow(8, 'No session history yet'); return; }
+    tb.innerHTML = pageRows.map(function (r) {
+      var open = !r.ended_at;
+      var vZero = r.verified_zero !== undefined ? !!r.verified_zero : !!r.verified_gone;
+      return '<tr class="' + (open ? 'bg-yellow-soft' : '') + '">' +
+        cell('Session', '<span class="num">' + esc(T.sessName(r)) + '</span>' + (T.isUnknown(r) ? ' <span class="tag">[?]</span>' : '')) +
+        cell('GPU', esc(r.accelerator || D)) +
+        cell('First Seen', '<span class="num" title="' + esc(T.fullTime(r.first_seen)) + '">' + esc(T.clock(r.first_seen)) + '</span>') +
+        cell('Ended At', open ? '<span class="pill bg-yellow">Running</span>' : '<span class="num" title="' + esc(T.fullTime(r.ended_at)) + '">' + esc(T.clock(r.ended_at)) + '</span>') +
+        cell('Duration', esc(minutesBetween(r.first_seen, r.ended_at) + (open ? ' (live)' : '')), 'r') +
+        cell('Zero-Verified', open ? D : (vZero ? '<span class="pill bg-green">Yes (2 polls)</span>' : '<span class="tag">Pending</span>')) +
+        cell('Endpoint', '<span class="mono" title="' + esc(r.endpoint || '') + '">' + esc(T.tail6(r.endpoint)) + '</span>') +
+        cell('Source', '<span class="small">' + esc(r.source || D) + '</span>') +
+      '</tr>';
+    }).join('');
+  }
+  function loadHistory() {
+    return track('/api/sessions/history', T.api('/api/sessions/history?limit=100')).then(renderHistory, function (e) {
+      histRows = [];
+      histPager.slice([]);
+      $('#hist-table tbody').innerHTML = emptyRow(8, '<span class="mono">' + esc(e.message) + '</span>');
+    });
+  }
+  loadHistory();
+  loadUsageHistory();
+  P.loadPowerState();
+  setInterval(loadHistory, 60000);
+
+  track('/api/health', T.api('/api/health')).then(function (h) { state.health = h; renderMode(); renderEnv(); }, function () {});
+  track('/api/env', T.api('/api/env')).then(function (e) { state.env = e; renderEnv(); }, function (e) { renderEnv(e); });
+  track('/api/usage', T.api('/api/usage')).then(function (u) { state.usage = u; renderUsage(); }, function () {});
+  track('/api/sessions', T.api('/api/sessions')).then(function (s) {
+    state.sessions = s;
+    sessionsReceivedAtMs = Date.now();
+    renderSessions();
+  }, function (e) {
+    if (e.body && typeof e.body === 'object' && 'sessions' in e.body) {
+      state.sessions = e.body;
+      sessionsReceivedAtMs = Date.now();
+      renderSessions();
+      return;
+    }
+    $('#sess-table tbody').innerHTML = emptyRow(7, 'Failed to load sessions — see error banner above.');
+  });
+  track('/api/ledger', T.api('/api/ledger')).then(function (l) { state.ledger = l; renderLedger(); }, function () {
+    $('#ledger-table tbody').innerHTML = emptyRow(10, 'Failed to load ledger — see error banner above.');
+    $('#snap-table tbody').innerHTML = emptyRow(3, 'Failed to load ledger — see error banner above.');
+  });
+
+  T.subscribe(function (p) {
+    if (p.power) { P.applyPowerPayload(p.power); }
+    if (p.usage) {
+      var prevTs = state.usage && state.usage.measured_at;
+      state.usage = p.usage; renderUsage();
+      if (p.usage.measured_at && p.usage.measured_at !== prevTs) loadUsageHistory();
+    }
+    if (p.sessions) {
+      state.sessions = p.sessions;
+      sessionsReceivedAtMs = Date.now();
+      renderSessions();
+      var sig = Array.isArray(p.sessions.sessions) ? JSON.stringify(p.sessions.sessions.map(function (s) { return [s.name, s.endpoint, s.owner || s.orphan]; })) : 'err';
+      if (lastSig !== null && sig !== lastSig) loadHistory();
+      lastSig = sig;
+    }
+  });
+  setInterval(function () {
+    renderUsage();
+    document.querySelectorAll('[data-since]').forEach(function (el) {
+      var iso = el.getAttribute('data-since'); if (iso) el.textContent = T.since(iso);
+    });
+  }, 30000);
+})();
+</script>
+</body>
+</html>

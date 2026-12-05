@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FrameGrid Studio · Mobile Approval</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body class="phone-body">
+<div class="phone-wide-bar">
+  <span>Compact mobile view</span>
+  <a class="btn btn-sm bg-yellow" id="pa-wide-pc-link" href="/tasks" data-page="tasks">Desktop View</a>
+</div>
+
+<div class="phone-shell">
+  <header class="phone-head">
+    <div class="phone-head-title-wrap">
+      <h1 class="phone-head-title">Approve</h1>
+      <span class="phone-head-sub" id="pa-head-sub">Loading tasks...</span>
+    </div>
+    <div class="phone-head-right">
+      <span id="pa-mode-pill"></span>
+      <a class="btn btn-sm bg-white" id="pa-pc-link" href="/tasks" data-page="tasks">Desktop</a>
+    </div>
+  </header>
+
+  <main class="phone-main">
+    <div class="banner bg-red-soft" id="pa-error" role="alert" hidden>
+      <span class="mono grow" id="pa-error-text"></span>
+      <button type="button" class="btn btn-sm bg-white" id="pa-error-close">Dismiss</button>
+    </div>
+
+    <div class="banner bg-green-soft" id="pa-info" role="status" hidden>
+      <span class="grow strong" id="pa-info-text"></span>
+    </div>
+
+    <div class="pm-mode-tabs two-cols" role="tablist" aria-label="Approval category">
+      <button type="button" class="pm-mode-btn active" data-pa-mode="tasks">Video Tasks</button>
+      <button type="button" class="pm-mode-btn" data-pa-mode="batches">Image Batches <span class="num" id="pa-batch-cnt"></span></button>
+    </div>
+
+    <div id="pa-tasks-mode-wrap" class="col g14">
+
+    <section class="card col g8" id="pa-selector-card">
+      <label class="lab-sm" for="pa-task-select">Select task to inspect or approve</label>
+      <select class="select" id="pa-task-select"></select>
+    </section>
+
+    <section class="card col g10" id="pa-empty-card" hidden>
+      <span class="strong">No tasks available for approval</span>
+      <span class="small sub">Create or import a project config in the desktop Task Queue first.</span>
+      <a class="btn bg-yellow phone-btn-full" href="/tasks" data-page="tasks">Open Task Queue</a>
+    </section>
+
+    <section class="card col g10" id="pa-task-card" hidden>
+      <div class="wrap between g8">
+        <span class="h3 grow" id="pa-task-title">—</span>
+        <span class="pill bg-pink-soft" id="pa-task-status">—</span>
+      </div>
+
+      <div class="wrap g6" id="pa-sc-pills"></div>
+
+      <button type="button" class="btn bg-yellow phone-btn-full" id="pa-btn-selfcheck">Run 0-CCU Self-Check</button>
+
+      <div id="pa-sc-detail" hidden></div>
+
+      <div class="col g4" id="pa-shots-box">
+        <span class="lab-sm">Shot Dialogue &amp; Frames</span>
+        <div id="pa-shots-list"></div>
+      </div>
+    </section>
+
+    <section class="card col g12" id="pa-approve-card" hidden>
+      <h2 class="h2 xl">Confirm Run (Uses CCU)</h2>
+
+      <div class="phone-cream-box" id="pa-cream-box">
+        <div class="kv"><span>Task</span><span class="num strong" id="pa-kv-task">—</span></div>
+        <div class="kv"><span>Machine</span><span class="strong" id="pa-kv-machine">—</span></div>
+        <div class="kv"><span>Estimate</span><span class="num strong" id="pa-kv-est">—</span></div>
+        <div class="kv"><span>Pre-run balance</span><span class="num strong" id="pa-kv-bal">—</span></div>
+      </div>
+
+      <div id="pa-lock-banner" class="banner bg-yellow-soft small" hidden></div>
+
+      <div id="pa-already-approved" class="col g10" hidden>
+        <div class="flat bg-green-soft col g6" id="pa-approved-meta"></div>
+        <button type="button" class="btn bg-green phone-btn-hero" id="pa-btn-run-approved">Run Now</button>
+        <div class="wrap g10">
+          <button type="button" class="btn grow" id="pa-btn-revoke">Revoke (Edit Cap)</button>
+          <a class="btn grow" href="/m" data-page="phone_home">Hub</a>
+        </div>
+      </div>
+
+      <div id="pa-running-box" class="col g10" hidden>
+        <div class="banner bg-yellow-soft">Task is running. Check live progress in Shot Review or view logs on desktop.</div>
+        <a class="btn bg-yellow phone-btn-full" id="pa-go-review-link" href="/m/review" data-page="phone_review">View Progress</a>
+      </div>
+
+      <form class="col g10" id="pa-form">
+        <div class="col g6">
+          <label class="lab" for="pa-cap">Max CCU cap for this run (required)</label>
+          <div class="phone-cap-row">
+            <input id="pa-cap" class="input" type="number" min="0.1" step="0.1" value="" placeholder="Enter cap">
+            <button type="button" class="btn phone-cap-preset" id="pa-cap-p1" data-cap-val="">—</button>
+            <button type="button" class="btn phone-cap-preset" id="pa-cap-p2" data-cap-val="">—</button>
+          </div>
+          <span class="small sub" id="pa-cap-hint">Caps over 30 require a second confirmation. Stops after the current shot once reached.</span>
+        </div>
+
+        <div class="cap-warn-box" id="pa-over30-box" hidden>
+          <span class="strong">Warning: CCU cap exceeds 30 — please confirm again!</span>
+          <label class="phone-check-row" for="pa-over30-chk">
+            <input id="pa-over30-chk" type="checkbox">
+            <span>I confirm allowing more than 30 CCU for this run</span>
+          </label>
+        </div>
+
+        <div class="flat bg-blue-soft small" id="pa-stop-note">Auto-stops after task completes and verifies zero active sessions.</div>
+
+        <button type="submit" class="btn bg-green phone-btn-hero" id="pa-btn-approve-run" disabled>Enter CCU Cap First</button>
+        <button type="button" class="btn bg-yellow phone-btn-full" id="pa-btn-approve-only" disabled>Approve &amp; Queue Only</button>
+        <a class="btn bg-white phone-btn-full" href="/m" data-page="phone_home">Not Now</a>
+      </form>
+
+      <span class="small sub text-center" id="pa-footer-note">Valid for this task only, single-use; config edits require re-approval.</span>
+    </section>
+    </div>
+
+    <section class="col g12" id="pa-batches-mode-wrap" hidden aria-label="Pending image batch approval">
+      <div class="card col g10" id="pa-batches-list">
+        <span class="sub small">Loading pending Image Gen batches...</span>
+      </div>
+    </section>
+  </main>
+
+  <nav class="phone-nav" aria-label="Mobile navigation">
+    <a href="/m" data-page="phone_home">Hub</a>
+    <a href="/m/approve" data-page="phone_approve" class="active" aria-current="page">Tasks</a>
+    <a href="/m/review" data-page="phone_review">Review</a>
+    <a href="/assets" data-page="assets">Assets</a>
+    <a href="/ledger" data-page="ledger">Ledger</a>
+  </nav>
+</div>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/phone.js"></script>
+<script>FGPhone.initApprovePage();</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameGrid Studio · Edit Shot Script</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="shell">
+  <nav class="side-nav" aria-label="Main Navigation">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub">GPU · Canvas · Render</span></div>
+    </div>
+    <div class="nav-list">
+      <a class="nav-item" href="/" data-page="overview"><span class="nav-long">Overview</span><span class="nav-short">Home</span></a>
+      <a class="nav-item" href="/canvas" data-page="canvas"><span class="nav-long">2D Canvas</span><span class="nav-short">Canvas</span></a>
+      <a class="nav-item active" href="/tasks" data-page="tasks" aria-current="page"><span class="nav-long">Task Queue</span><span class="nav-short">Tasks</span></a>
+      <a class="nav-item" href="/review" data-page="review"><span class="nav-long">Review &amp; QC</span><span class="nav-short">Review</span></a>
+      <a class="nav-item" href="/assets" data-page="assets"><span class="nav-long">Assets &amp; Drive</span><span class="nav-short">Assets</span></a>
+      <a class="nav-item" href="/ledger" data-page="ledger"><span class="nav-long">Compute &amp; Ledger</span><span class="nav-short">Ledger</span></a>
+    </div>
+    <div class="flat col nav-env" id="env-nav"><span class="lab">Runtime</span><span>Loading...</span></div>
+  </nav>
+
+  <header class="mobile-head">
+    <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub" id="m-host">Runtime loading...</span></div>
+    <div class="m-head-right">
+      <a class="btn btn-sm bg-white" href="/m" data-page="phone_home">Mobile View</a>
+      <span id="m-mode"></span>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div class="col g4">
+        <div class="wrap g8">
+          <a class="btn btn-sm" href="/tasks" data-page="tasks">← Back to Queue</a>
+          <span id="te-status-pill" class="pill bg-white">Loading</span>
+        </div>
+        <h1 class="h1" id="te-head-title">Edit Shot Script &amp; Self-Check</h1>
+      </div>
+      <div class="wrap g10">
+        <span id="mode-pill" class="only-wide"></span>
+        <button class="btn bg-pink" type="button" id="te-btn-open-studio">Image Gen / Restyle</button>
+        <button class="btn bg-yellow" type="button" id="te-btn-to-canvas">⇄ Switch to 2D Canvas</button>
+        <a class="btn bg-blue-soft" id="te-go-run-link" href="/tasks" data-page="task_run">Go to Run &amp; QC</a>
+      </div>
+    </div>
+
+    <div class="banner bg-red-soft" id="te-error" role="alert" hidden>
+      <span class="mono grow" id="te-error-text"></span>
+      <button class="btn btn-sm" type="button" id="te-error-close">Dismiss</button>
+    </div>
+
+    <div class="banner bg-green-soft" id="te-info" role="status" hidden>
+      <span class="grow" id="te-info-text"></span>
+    </div>
+
+    <div class="banner bg-yellow" id="te-dirty-banner" role="status" hidden>
+      <span>Configuration has unsaved edits. Click "Save &amp; Recompute Checksum" and rerun 0-CCU Self-Check before approving a run.</span>
+    </div>
+
+    <section class="card col g14" aria-labelledby="te-base-heading">
+      <div class="wrap between g12">
+        <h2 class="h2" id="te-base-heading">Task Settings</h2>
+        <div class="wrap g8">
+          <button class="btn bg-pink" type="button" id="te-btn-compile-save">Compile @ &amp; Save Config</button>
+          <button class="btn bg-yellow" type="button" id="te-btn-save">Save &amp; Recompute Checksum</button>
+        </div>
+      </div>
+      <div class="edit-top-grid">
+        <div class="field">
+          <label class="lab-sm" for="te-title">Task Title</label>
+          <input class="input" id="te-title" type="text" placeholder="Enter task title">
+        </div>
+        <div class="field">
+          <label class="lab-sm" for="te-profile">Quality Profile</label>
+          <select class="select" id="te-profile">
+            <option value="speed">speed (Speed · Default Baseline)</option>
+            <option value="standard">standard (Standard)</option>
+            <option value="quality">quality (Quality · Uncalibrated)</option>
+          </select>
+          <span class="tag bg-pink" id="te-quality-warn" hidden>quality profile is uncalibrated; runtime falls back to speed sampling parameters</span>
+        </div>
+        <div class="field">
+          <label class="lab-sm" for="te-shots-sel">Shot Selection</label>
+          <div class="row g8">
+            <input class="input grow" id="te-shots-sel" type="text" placeholder="ALL or S1,S2">
+            <button class="btn btn-sm" type="button" id="te-btn-all-shots">Set ALL</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lab-sm" for="te-max-min">Max Duration Cap (min)</label>
+          <input class="input num-input" id="te-max-min" type="number" min="5" max="720" step="1">
+        </div>
+      </div>
+    </section>
+
+    <div class="edit-layout">
+      <section class="card col g14" aria-labelledby="shots-heading">
+        <div class="wrap between g12">
+          <h2 class="h2" id="shots-heading">Shot Breakdown &amp; Speech Pacing</h2>
+          <button class="btn btn-sm bg-blue-soft" type="button" id="te-btn-add-shot-top">+ Add Shot</button>
+        </div>
+        <span class="sub">Speaking rate is calculated after subtracting 1.05 s of lead/tail silence; valid frame counts must match <code>17k + 5</code>. Rows above 3.6 chars/sec highlight red with a one-click frame fix.</span>
+        <datalist id="te-speakers-list">
+          <option value="A"></option>
+          <option value="B"></option>
+          <option value="A+B"></option>
+        </datalist>
+        <div id="te-shots-list" class="list"></div>
+        <div class="wrap g8">
+          <button class="btn bg-blue-soft" type="button" id="te-btn-add-shot">+ Add Shot</button>
+        </div>
+      </section>
+
+      <aside class="col g18">
+        <section class="card col g10" aria-labelledby="est-heading">
+          <div class="wrap between g8">
+            <h2 class="h2" id="est-heading">Estimated Compute &amp; Time</h2>
+            <span class="est">Est</span>
+          </div>
+          <div class="kv"><span>Selected Shots &amp; Frames</span><strong class="num" id="est-shots-frames">-</strong></div>
+          <div class="kv"><span>Estimated Duration</span><strong class="num" id="est-minutes">-</strong></div>
+          <div class="kv"><span>Estimated CCU</span><strong class="num" id="est-ccu">-</strong></div>
+        </section>
+
+        <section class="card col g12" aria-labelledby="sc-heading">
+          <div class="wrap between g8">
+            <h2 class="h2" id="sc-heading">0-CCU Pre-Flight Self-Check</h2>
+            <span class="pill bg-white" id="sc-overall-pill">Not Checked</span>
+          </div>
+          <span class="sub">Validates config structure, <code>--dry-run</code>, shot guardrails, and local asset paths without booting a GPU.</span>
+          <div id="sc-items" class="check-list"></div>
+          <details id="sc-raw-details" hidden>
+            <summary>Show raw self-check output</summary>
+            <pre class="log-box" id="sc-raw-log"></pre>
+          </details>
+          <button class="btn bg-blue-soft" type="button" id="te-btn-selfcheck">Run 0-CCU Self-Check</button>
+        </section>
+
+        <section class="card col g12 bg-yellow" aria-labelledby="ap-heading">
+          <div class="wrap between g8">
+            <h2 class="h2" id="ap-heading">Budget Approval</h2>
+            <span class="pill bg-white">Manual Sign-Off</span>
+          </div>
+          <span class="small strong" id="ap-lock-hint">Save changes and pass 0-CCU Self-Check before approving a run.</span>
+
+          <div class="col g10" id="ap-approved-box" hidden>
+            <span class="strong" id="ap-approved-info"></span>
+            <div class="wrap g8">
+              <a class="btn bg-green" id="ap-go-run-btn" href="/tasks" data-page="task_run">Open Run &amp; QC to Start</a>
+              <button class="btn btn-sm bg-white" type="button" id="te-btn-revoke">Revoke Approval</button>
+            </div>
+          </div>
+
+          <form class="col g10" id="ap-form">
+            <div class="kv">
+              <span>Estimated Spend Reference</span>
+              <strong class="num" id="ap-est-ref">-</strong>
+            </div>
+            <div class="field">
+              <label class="lab-sm" for="ap-ccu-cap">Run CCU Cap (required, enter manually)</label>
+              <input class="input num-input" id="ap-ccu-cap" type="number" min="0.1" step="0.1" value="" placeholder="Enter CCU cap manually" required>
+            </div>
+            <div class="cap-warn-box" id="ap-over30-box" hidden>
+              <span class="strong">High-Budget Warning: CCU cap exceeds 30. Double-check shot frame counts and quality profile to avoid overspending.</span>
+              <label class="check-row" for="ap-over30-chk">
+                <input id="ap-over30-chk" type="checkbox">
+                <span>I confirm this run CCU cap exceeds 30</span>
+              </label>
+            </div>
+            <button class="btn bg-green" type="submit" id="ap-submit">Approve Run</button>
+          </form>
+
+          <div class="banner bg-green-soft" id="ap-success-box" role="status" hidden></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="card col g4 only-narrow" id="env-main"><span class="lab">Runtime</span><span>Loading...</span></section>
+  </main>
+</div>
+
+<dialog id="te-asset-picker-dialog" class="po-dialog browse-dialog-wide" aria-labelledby="te-ap-dlg-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h2" id="te-ap-dlg-title">Select Reference Asset for Shot Slot</h2>
+      <div class="wrap g8">
+        <button type="button" class="btn btn-sm bg-pink" id="te-ap-open-studio">Inline Image Gen / Restyle</button>
+        <button type="button" class="btn btn-sm" id="te-ap-close">Close</button>
+      </div>
+    </div>
+    <div id="te-ap-subjects-row" class="sd-subject-shelf"></div>
+    <div id="te-ap-grid" class="picker-grid"></div>
+  </div>
+</dialog>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/studio_drawer.js"></script>
+<script src="/static/js/tasks.js"></script>
+<script>FGTasks.initEditPage();</script>
+</body>
+</html>

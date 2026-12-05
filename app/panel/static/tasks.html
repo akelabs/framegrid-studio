@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameGrid Studio · Task Queue</title>
+<link rel="stylesheet" href="/static/css/pop.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="shell">
+  <nav class="side-nav" aria-label="Main Navigation">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub">GPU · Canvas · Render</span></div>
+    </div>
+    <div class="nav-list">
+      <a class="nav-item" href="/" data-page="overview"><span class="nav-long">Overview</span><span class="nav-short">Home</span></a>
+      <a class="nav-item" href="/canvas" data-page="canvas"><span class="nav-long">2D Canvas</span><span class="nav-short">Canvas</span></a>
+      <a class="nav-item active" href="/tasks" data-page="tasks" aria-current="page"><span class="nav-long">Task Queue</span><span class="nav-short">Tasks</span></a>
+      <a class="nav-item" href="/review" data-page="review"><span class="nav-long">Review &amp; QC</span><span class="nav-short">Review</span></a>
+      <a class="nav-item" href="/assets" data-page="assets"><span class="nav-long">Assets &amp; Drive</span><span class="nav-short">Assets</span></a>
+      <a class="nav-item" href="/ledger" data-page="ledger"><span class="nav-long">Compute &amp; Ledger</span><span class="nav-short">Ledger</span></a>
+    </div>
+    <div class="flat col nav-env" id="env-nav"><span class="lab">Runtime</span><span>Loading...</span></div>
+  </nav>
+
+  <header class="mobile-head">
+    <div class="col"><span class="brand-name">FrameGrid Studio</span><span class="brand-sub" id="m-host">Runtime loading...</span></div>
+    <div class="m-head-right">
+      <a class="btn btn-sm bg-white" href="/m" data-page="phone_home">Mobile View</a>
+      <span id="m-mode"></span>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div class="wrap g12">
+        <h1 class="h1">Task Queue</h1>
+        <span id="mode-pill" class="only-wide"></span>
+      </div>
+      <div class="wrap g12">
+        <button class="btn" type="button" id="btn-tasks-refresh">Refresh List</button>
+        <a class="btn bg-pink" href="#create">New Task</a>
+      </div>
+    </div>
+
+    <div class="banner bg-red-soft" id="tasks-error" role="alert" hidden>
+      <span class="mono grow" id="tasks-error-text"></span>
+      <button class="btn btn-sm" type="button" id="tasks-error-close">Dismiss</button>
+    </div>
+
+    <div class="banner bg-green-soft" id="tasks-success" role="status" hidden></div>
+
+    <div class="banner bg-pink-soft" id="tasks-idle-banner" role="alert" hidden>
+      <div class="col g4 grow">
+        <span class="strong" id="tasks-idle-title">No runnable task found after boot; GPU runtime is idling</span>
+        <span class="small" id="tasks-idle-sub"></span>
+      </div>
+      <div class="wrap g8">
+        <button class="btn btn-sm bg-red" type="button" id="tasks-idle-stop-btn" hidden>Stop Runtime Now</button>
+        <a class="btn btn-sm bg-white" href="/ledger" data-page="ledger">Open Compute &amp; Ledger</a>
+      </div>
+    </div>
+
+    <section class="card stop-card" id="stop-steps-card" aria-live="polite" hidden></section>
+
+    <div class="tasks-layout">
+      <div class="col g14">
+        <section class="card col g14" aria-labelledby="queue-heading">
+          <div class="wrap between g12">
+            <h2 class="h2" id="queue-heading">Queued &amp; Past Tasks</h2>
+            <span class="sub">Queue order sets sequential execution priority</span>
+          </div>
+          <div class="filter-tabs" role="group" aria-label="Filter tasks by status">
+            <button type="button" class="filter-tab active" data-filter="all">All <span class="tab-cnt">0</span></button>
+            <button type="button" class="filter-tab" data-filter="needs_check">Needs Self-Check <span class="tab-cnt">0</span></button>
+            <button type="button" class="filter-tab" data-filter="ready_queue">Pending / Queued <span class="tab-cnt">0</span></button>
+            <button type="button" class="filter-tab" data-filter="running">Running <span class="tab-cnt">0</span></button>
+            <button type="button" class="filter-tab" data-filter="finished">Finished <span class="tab-cnt">0</span></button>
+          </div>
+          <div id="tasks-list" class="list"><div class="empty">Loading task queue...</div></div>
+        </section>
+      </div>
+
+      <aside class="create-stack" id="create" aria-label="Create new task">
+        <form class="card col g10 create-card" id="form-create-existing">
+          <div class="wrap between g8">
+            <div class="wrap g8">
+              <span class="create-step-num">1</span>
+              <h3 class="h3">From Existing Project Config</h3>
+            </div>
+            <span class="pill bg-blue-soft">Ready Project</span>
+          </div>
+          <div class="field">
+            <label class="lab-sm" for="c1-template">Project Config File</label>
+            <select class="select" id="c1-template" required></select>
+            <span class="small sub path-text" id="c1-tpl-hint">Loading config list...</span>
+          </div>
+          <div class="field">
+            <label class="lab-sm" for="c1-title">Task Title (Optional)</label>
+            <input class="input" id="c1-title" type="text" placeholder="Leave blank to use the config name">
+          </div>
+          <div class="po-fields">
+            <div class="field">
+              <label class="lab-sm" for="c1-profile">Quality Profile</label>
+              <select class="select" id="c1-profile">
+                <option value="speed" selected>speed (Speed · Default Baseline)</option>
+                <option value="standard">standard (Standard)</option>
+                <option value="quality">quality (Quality · Uncalibrated)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lab-sm" for="c1-max-min">Max Duration (min)</label>
+              <input class="input num-input" id="c1-max-min" type="number" min="5" max="720" step="1" value="180">
+            </div>
+          </div>
+          <button class="btn bg-yellow" type="submit" id="c1-submit">Create from Config</button>
+        </form>
+
+        <form class="card col g10 create-card" id="form-create-import">
+          <div class="wrap between g8">
+            <div class="wrap g8">
+              <span class="create-step-num">2</span>
+              <h3 class="h3">Import Config JSON</h3>
+            </div>
+            <span class="pill bg-yellow-soft">File or Paste</span>
+          </div>
+          <div class="field">
+            <label class="lab-sm" for="c2-file">Choose Local .json File</label>
+            <input class="file-pick" id="c2-file" type="file" accept=".json,application/json">
+          </div>
+          <div class="field">
+            <label class="lab-sm" for="c2-json">Or Paste Config JSON</label>
+            <textarea class="textarea json-input json-box" id="c2-json" rows="4" placeholder='{"project_name": "...", "shots": [...]}' required></textarea>
+          </div>
+          <div class="field">
+            <label class="lab-sm" for="c2-title">Task Title (Optional)</label>
+            <input class="input" id="c2-title" type="text" placeholder="Leave blank to read title from JSON">
+          </div>
+          <div class="po-fields">
+            <div class="field">
+              <label class="lab-sm" for="c2-profile">Quality Profile</label>
+              <select class="select" id="c2-profile">
+                <option value="speed" selected>speed (Speed)</option>
+                <option value="standard">standard (Standard)</option>
+                <option value="quality">quality (Quality · Uncalibrated)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lab-sm" for="c2-max-min">Max Duration (min)</label>
+              <input class="input num-input" id="c2-max-min" type="number" min="5" max="720" step="1" value="180">
+            </div>
+          </div>
+          <button class="btn bg-blue-soft" type="submit" id="c2-submit">Import JSON &amp; Create</button>
+        </form>
+
+        <form class="card col g10 create-card" id="form-create-template">
+          <div class="wrap between g8">
+            <div class="wrap g8">
+              <span class="create-step-num">3</span>
+              <h3 class="h3">Start from Blank Template</h3>
+            </div>
+            <span class="pill bg-green-soft">Clean Start</span>
+          </div>
+          <span class="sub">Create a clean task from the standard template, then fill in dialogue, reference images, and voice tracks per shot.</span>
+          <div class="field">
+            <label class="lab-sm" for="c3-title">New Task Title</label>
+            <input class="input" id="c3-title" type="text" placeholder="e.g. Spring Launch Spotlight Ep. 1">
+          </div>
+          <div class="po-fields">
+            <div class="field">
+              <label class="lab-sm" for="c3-profile">Quality Profile</label>
+              <select class="select" id="c3-profile">
+                <option value="speed" selected>speed (Speed)</option>
+                <option value="standard">standard (Standard)</option>
+                <option value="quality">quality (Quality · Uncalibrated)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lab-sm" for="c3-max-min">Max Duration (min)</label>
+              <input class="input num-input" id="c3-max-min" type="number" min="5" max="720" step="1" value="180">
+            </div>
+          </div>
+          <button class="btn bg-pink" type="submit" id="c3-submit">Create from Template</button>
+        </form>
+
+        <section class="card col g10 create-card card-stub" aria-disabled="true">
+          <div class="wrap between g8">
+            <div class="wrap g8">
+              <span class="create-step-num">4</span>
+              <h3 class="h3">One-Line Storyboard Gen</h3>
+            </div>
+            <span class="pill bg-pink">Not Connected</span>
+          </div>
+          <span class="sub">Enter a one-line pitch to auto-split shots, draft dialogue, and check pacing. This pipeline endpoint is not connected yet.</span>
+          <div class="field">
+            <label class="lab-sm" for="c4-stub-prompt">Creative Brief (Unavailable)</label>
+            <textarea class="textarea" id="c4-stub-prompt" rows="3" disabled aria-disabled="true" placeholder="Not connected yet: enter product highlights and character notes..."></textarea>
+          </div>
+          <button type="button" class="btn" disabled aria-disabled="true">Generate Storyboard · Unavailable</button>
+        </section>
+      </aside>
+    </div>
+
+    <section class="card col g4 only-narrow" id="env-main"><span class="lab">Runtime</span><span>Loading...</span></section>
+  </main>
+</div>
+
+<dialog id="delete-task-dialog" class="po-dialog po-confirm" aria-labelledby="del-task-title">
+  <div class="po-body">
+    <div class="wrap between g10">
+      <h2 class="h2" id="del-task-title">Confirm Delete Task</h2>
+      <span class="pill bg-red">Irreversible</span>
+    </div>
+    <p>Delete task <strong id="del-task-name"></strong>? Only non-running tasks can be deleted, and its local task record will be removed.</p>
+    <div class="banner bg-red-soft" id="del-task-err" hidden></div>
+    <div class="po-actions">
+      <button class="btn po-cancel" type="button" id="del-cancel-btn" autofocus>Keep Task</button>
+      <button class="btn bg-red po-submit" type="button" id="del-confirm-btn">Delete Task</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/power.js"></script>
+<script src="/static/js/tasks.js"></script>
+<script>FGTasks.initListPage();</script>
+</body>
+</html>
